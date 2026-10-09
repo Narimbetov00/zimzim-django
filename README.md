@@ -1,0 +1,197 @@
+# ZimZim Django Integration
+
+[![Python Version](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+[![Django Version](https://img.shields.io/badge/django-3.2%2B-green.svg)](https://www.djangoproject.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+Professional, to'liq OOP tamoyillariga asoslangan, sinxron va asinxron imkoniyatlarga ega **ZimZim API** integratsiya kutubxonasi (Python SDK va Django ilovasi).
+
+---
+
+## 🌟 Asosiy xususiyatlari
+
+- ⚡ **Sinxron va Asinxron:** `ZimZimClient` va `AsyncZimZimClient` orqali to'liq qo'llab-quvvatlash.
+- 🔑 **Avtomatik Token Boshqaruvi:** Tokenni avtomatik olish, keshda saqlash (Django cache yoki in-memory) va muddati o'tganda yangilash (`auto-refresh on 401`).
+- 👥 **Xodimlar boshqaruvi (Users):** Foydalanuvchilar ro'yxati, rollar bo'yicha qulay filtrlash (`cashier`, `courier`, `waiter`).
+- 📊 **Hisobotlar (Reports):** Kuryerlar va ofitsiantlar bo'yicha umumiy va har bir xodim bo'yicha batafsil (`detail=1`) hisobotlar.
+- 🛡️ **Tipizatsiya va Pydantic:** Pydantic v2 asosida qat'iy va xavfsiz ma'lumotlar modellari.
+- ⚙️ **Django bilan uzviy integratsiya:** `settings.py` orqali bir xil markazlashgan konfiguratsiya.
+- 🧪 **100% test qoplamasi:** `pytest` va `respx`/mock asosidagi ishonchli testlar.
+
+---
+
+## 📦 O'rnatish
+
+Loyihangizga o'rnatish uchun:
+
+```bash
+pip install -e /path/to/zimzim-django
+# yoki git orqali:
+# pip install git+https://github.com/your-org/zimzim-django.git
+```
+
+---
+
+## ⚙️ Django Sozlamalari (`settings.py`)
+
+1. `INSTALLED_APPS` ro'yxatiga qo'shing:
+
+```python
+INSTALLED_APPS = [
+    # ...
+    "zimzim_django",
+]
+```
+
+2. Konfiguratsiyani kiriting:
+
+```python
+ZIMZIM = {
+    "BASE_URL": os.getenv("ZIMZIM_BASE_URL", "https://api.zimzim.uz"),
+    "PHONE": os.getenv("ZIMZIM_PHONE", "998912553205"),
+    "PASSWORD": os.getenv("ZIMZIM_PASSWORD", "2233"),
+    "TOKEN": os.getenv("ZIMZIM_TOKEN", ""),  # Agar statik token bo'lsa (ixtiyoriy)
+    "TIMEOUT": 30.0,
+    "MAX_RETRIES": 3,
+    "CACHE_ENABLED": True,
+    "CACHE_TIMEOUT": 43200,  # 12 soat
+}
+```
+
+---
+
+## 🚀 Foydalanish bo'yicha qo'llanma
+
+### 1. Sinxron Foydalanish (`ZimZimClient`)
+
+```python
+from zimzim_django import ZimZimClient
+from datetime import datetime, timedelta
+
+# Mijozni yaratish (settings.py dagi ma'lumotlar avtomatik olinadi)
+client = ZimZimClient()
+
+# 1. Foydalanuvchilarni olish
+users = client.users.get_users(per_page=20)
+print(f"Topilgan xodimlar: {len(users.data)}")
+
+# 2. Kassirlar ro'yxatini olish
+cashiers = client.users.get_cashiers()
+
+# 3. Kuryerlar hisoboti (so'nggi 24 soat)
+end_date = datetime.now()
+start_date = end_date - timedelta(days=1)
+
+courier_report = client.reports.get_courier_report(
+    start_at=start_date,
+    end_at=end_date,
+)
+
+# 4. Muayyan ofitsiant bo'yicha batafsil hisobot (detail)
+waiter_detail = client.reports.get_waiter_detail(
+    user_id=42495,
+    start_at=start_date,
+    end_at=end_date,
+)
+
+client.close()
+```
+
+### 2. Asinxron Foydalanish (`AsyncZimZimClient`)
+
+Yuqori yuklamali va parallel so'rovlar uchun:
+
+```python
+import asyncio
+from datetime import datetime, timedelta
+from zimzim_django import AsyncZimZimClient
+
+async def run():
+    now = datetime.now()
+    yesterday = now - timedelta(days=1)
+
+    async with AsyncZimZimClient() as client:
+        # Bir vaqtning o'zida parallel yuklash
+        users_task = client.users.get_users()
+        couriers_task = client.reports.get_courier_report(start_at=yesterday, end_at=now)
+        waiters_task = client.reports.get_waiter_report(start_at=yesterday, end_at=now)
+
+        users, couriers, waiters = await asyncio.gather(
+            users_task, couriers_task, waiters_task
+        )
+        print("Barcha ma'lumotlar yuklandi!")
+
+asyncio.run(run())
+```
+
+---
+
+## 🛠️ Mavjud API Servislari va Metodlari
+
+### 🔑 `client.auth`
+* `sign_in(phone, password)` — tizimga kirish va tokenni olish.
+* `get_token()` — joriy faol tokenni olish.
+
+### 👥 `client.users`
+* `get_users(include=..., per_page=50, sort="id", role=None, raw=False)` — xodimlar ro'yxati.
+* `get_cashiers(...)` — faqat kassirlar.
+* `get_couriers(...)` — faqat kuryerlar.
+* `get_waiters(...)` — faqat ofitsiantlar.
+* `get_user_by_id(user_id)` — ID bo'yicha xodim ma'lumoti.
+
+### 📊 `client.reports`
+* `get_courier_report(start_at, end_at, raw=False)` — kuryerlar umumiy hisoboti.
+* `get_courier_detail(user_id, start_at, end_at, raw=False)` — kuryer bo'yicha detallashgan buyurtmalar hisoboti.
+* `get_waiter_report(start_at, end_at, raw=False)` — ofitsiantlar umumiy hisoboti.
+* `get_waiter_detail(user_id, start_at, end_at, raw=False)` — ofitsiant bo'yicha detallashgan buyurtmalar hisoboti.
+
+> **Eslatma:** `start_at` va `end_at` parametrlariga bevosita `datetime`, `date` yoki Unix timestamp (`int`) berishingiz mumkin. Kutubxona ularni avtomatik tarzda kerakli formatga o'tkazadi.
+
+---
+
+## 🛑 Xatoliklarni boshqarish (Exceptions)
+
+Barcha xatoliklar qat'iy iyerarxiyaga ega:
+
+```python
+from zimzim_django.exceptions import (
+    ZimZimError,            # Asosiy exception
+    ZimZimAuthError,        # 401 / Login-parol xatosi
+    ZimZimNotFoundError,    # 404
+    ZimZimValidationError,  # 422 / Ma'lumot formati xatosi
+    ZimZimRateLimitError,   # 429
+    ZimZimTimeoutError,     # Network timeout
+    ZimZimConnectionError,  # Network aloqa xatosi
+)
+
+try:
+    users = client.users.get_users()
+except ZimZimAuthError as e:
+    print("Avtorizatsiya muvaffaqiyatsiz bo'ldi:", e.message)
+except ZimZimError as e:
+    print("ZimZim umumiy xatoligi:", e.message)
+```
+
+---
+
+## ⚡ Django Management Command
+
+Ulanish va konfiguratsiyani tezkor tekshirish uchun:
+
+```bash
+python manage.py test_zimzim
+```
+
+Yoki boshqa foydalanuvchi bilan tekshirish:
+
+```bash
+python manage.py test_zimzim --phone 998912553205 --password 2233
+```
+
+---
+
+## 🧪 Testlarni ishga tushirish
+
+```bash
+pytest -v
+```

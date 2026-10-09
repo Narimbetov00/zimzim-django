@@ -1,0 +1,130 @@
+"""Unified ZimZim API clients (Synchronous and Asynchronous)."""
+
+from __future__ import annotations
+
+from typing import Any, Optional
+
+import httpx
+
+from zimzim_django.conf import settings
+from zimzim_django.services.auth import AsyncAuthService, AuthService
+from zimzim_django.services.reports import AsyncReportService, ReportService
+from zimzim_django.services.users import AsyncUserService, UserService
+from zimzim_django.transport.async_transport import AsyncTransport
+from zimzim_django.transport.sync_transport import SyncTransport
+
+
+class ZimZimClient:
+    """Enterprise-grade synchronous client for the ZimZim API.
+
+    Usage:
+        client = ZimZimClient(
+            base_url="https://api.zimzim.uz",
+            phone="998912553205",
+            password="secret_password",
+        )
+        # or relying on Django settings / environment variables:
+        client = ZimZimClient()
+
+        # Call services:
+        users = client.users.get_users()
+        cashiers = client.users.get_cashiers()
+        reports = client.reports.get_courier_report(start_at=..., end_at=...)
+    """
+
+    def __init__(
+        self,
+        base_url: Optional[str] = None,
+        phone: Optional[str] = None,
+        password: Optional[str] = None,
+        token: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        http_client: Optional[httpx.Client] = None,
+    ) -> None:
+        self.transport = SyncTransport(
+            base_url=base_url,
+            phone=phone,
+            password=password,
+            token=token,
+            timeout=timeout,
+            max_retries=max_retries,
+            client=http_client,
+        )
+
+        # Attach domain services
+        self.auth = AuthService(self.transport)
+        self.users = UserService(self.transport)
+        self.reports = ReportService(self.transport)
+
+    def authenticate(self) -> str:
+        """Explicitly authenticate and refresh internal token."""
+        return self.transport.authenticate()
+
+    @property
+    def token(self) -> str:
+        """Get currently active or cached token."""
+        return self.transport.get_token()
+
+    def close(self) -> None:
+        """Release underlying HTTP client connections."""
+        self.transport.close()
+
+    def __enter__(self) -> ZimZimClient:
+        return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        self.close()
+
+
+class AsyncZimZimClient:
+    """Enterprise-grade asynchronous client for the ZimZim API.
+
+    Usage:
+        async with AsyncZimZimClient() as client:
+            users = await client.users.get_users()
+            reports = await client.reports.get_courier_report(start_at=..., end_at=...)
+    """
+
+    def __init__(
+        self,
+        base_url: Optional[str] = None,
+        phone: Optional[str] = None,
+        password: Optional[str] = None,
+        token: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        http_client: Optional[httpx.AsyncClient] = None,
+    ) -> None:
+        self.transport = AsyncTransport(
+            base_url=base_url,
+            phone=phone,
+            password=password,
+            token=token,
+            timeout=timeout,
+            max_retries=max_retries,
+            client=http_client,
+        )
+
+        # Attach domain services
+        self.auth = AsyncAuthService(self.transport)
+        self.users = AsyncUserService(self.transport)
+        self.reports = AsyncReportService(self.transport)
+
+    async def authenticate(self) -> str:
+        """Explicitly authenticate and refresh internal token asynchronously."""
+        return await self.transport.authenticate()
+
+    async def get_token(self) -> str:
+        """Get currently active or cached token asynchronously."""
+        return await self.transport.get_token()
+
+    async def close(self) -> None:
+        """Release underlying HTTP client connections asynchronously."""
+        await self.transport.close()
+
+    async def __aenter__(self) -> AsyncZimZimClient:
+        return self
+
+    async def __aexit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        await self.close()
