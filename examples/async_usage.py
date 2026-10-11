@@ -9,8 +9,8 @@ from zimzim_django import AsyncZimZimClient, ZimZimError
 
 async def main() -> None:
     base_url = os.getenv("ZIMZIM_BASE_URL", "https://api.zimzim.uz")
-    phone = os.getenv("ZIMZIM_PHONE", "998912553205")
-    password = os.getenv("ZIMZIM_PASSWORD", "2233")
+    phone = os.getenv("ZIMZIM_PHONE", "998901234567")
+    password = os.getenv("ZIMZIM_PASSWORD", "your_password_here")
 
     print(f"Connecting asynchronously to ZimZim API ({base_url})...")
 

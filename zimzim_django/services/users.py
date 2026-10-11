@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, Optional
 
 from zimzim_django.schemas.users import User, UserListResponse
 from zimzim_django.services.base import BaseAsyncService, BaseService
@@ -23,7 +23,7 @@ class UserService(BaseService):
         format_type: str = "json",
         extra_filters: Optional[Dict[str, Any]] = None,
         raw: bool = False,
-    ) -> Union[UserListResponse, Dict[str, Any]]:
+    ) -> UserListResponse:
         """Retrieve list of users with optional filtering by role."""
         params: Dict[str, Any] = {
             "include": include,
@@ -45,13 +45,11 @@ class UserService(BaseService):
         )
 
         if raw:
-            return data
+            return data  # type: ignore
 
-        # If data is a list directly or has a "data" wrapper
         if isinstance(data, list):
             return UserListResponse(data=[User.model_validate(u) for u in data])
         elif isinstance(data, dict):
-            # If wrapped in "data" key or root
             if "data" in data and isinstance(data["data"], list):
                 return UserListResponse(
                     data=[User.model_validate(u) for u in data["data"]],
@@ -61,15 +59,15 @@ class UserService(BaseService):
 
         return UserListResponse()
 
-    def get_cashiers(self, **kwargs: Any) -> Union[UserListResponse, Dict[str, Any]]:
+    def get_cashiers(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'cashier'."""
         return self.get_users(role="cashier", **kwargs)
 
-    def get_couriers(self, **kwargs: Any) -> Union[UserListResponse, Dict[str, Any]]:
+    def get_couriers(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'courier'."""
         return self.get_users(role="courier", **kwargs)
 
-    def get_waiters(self, **kwargs: Any) -> Union[UserListResponse, Dict[str, Any]]:
+    def get_waiters(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'waiter'."""
         return self.get_users(role="waiter", **kwargs)
 
@@ -101,7 +99,7 @@ class AsyncUserService(BaseAsyncService):
         format_type: str = "json",
         extra_filters: Optional[Dict[str, Any]] = None,
         raw: bool = False,
-    ) -> Union[UserListResponse, Dict[str, Any]]:
+    ) -> UserListResponse:
         """Retrieve list of users asynchronously."""
         params: Dict[str, Any] = {
             "include": include,
@@ -123,7 +121,7 @@ class AsyncUserService(BaseAsyncService):
         )
 
         if raw:
-            return data
+            return data  # type: ignore
 
         if isinstance(data, list):
             return UserListResponse(data=[User.model_validate(u) for u in data])
@@ -137,15 +135,15 @@ class AsyncUserService(BaseAsyncService):
 
         return UserListResponse()
 
-    async def get_cashiers(self, **kwargs: Any) -> Union[UserListResponse, Dict[str, Any]]:
+    async def get_cashiers(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'cashier' asynchronously."""
         return await self.get_users(role="cashier", **kwargs)
 
-    async def get_couriers(self, **kwargs: Any) -> Union[UserListResponse, Dict[str, Any]]:
+    async def get_couriers(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'courier' asynchronously."""
         return await self.get_users(role="courier", **kwargs)
 
-    async def get_waiters(self, **kwargs: Any) -> Union[UserListResponse, Dict[str, Any]]:
+    async def get_waiters(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'waiter' asynchronously."""
         return await self.get_users(role="waiter", **kwargs)
 

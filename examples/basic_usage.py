@@ -9,8 +9,8 @@ from zimzim_django import ZimZimClient, ZimZimError
 def main() -> None:
     # 1. Initialize client (uses params or env variables ZIMZIM_BASE_URL, ZIMZIM_PHONE, ZIMZIM_PASSWORD)
     base_url = os.getenv("ZIMZIM_BASE_URL", "https://api.zimzim.uz")
-    phone = os.getenv("ZIMZIM_PHONE", "998912553205")
-    password = os.getenv("ZIMZIM_PASSWORD", "2233")
+    phone = os.getenv("ZIMZIM_PHONE", "998901234567")
+    password = os.getenv("ZIMZIM_PASSWORD", "your_password_here")
 
     print(f"Connecting to ZimZim API ({base_url})...")
     client = ZimZimClient(

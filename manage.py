@@ -28,8 +28,8 @@ if __name__ == "__main__":
                 },
                 ZIMZIM={
                     "BASE_URL": os.getenv("ZIMZIM_BASE_URL", ""),
-                    "PHONE": os.getenv("ZIMZIM_PHONE", "998912553205"),
-                    "PASSWORD": os.getenv("ZIMZIM_PASSWORD", "2233"),
+                    "PHONE": os.getenv("ZIMZIM_PHONE", "998901234567"),
+                    "PASSWORD": os.getenv("ZIMZIM_PASSWORD", "your_password_here"),
                     "TIMEOUT": 30,
                 },
             )

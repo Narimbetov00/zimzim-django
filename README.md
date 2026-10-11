@@ -48,8 +48,8 @@ INSTALLED_APPS = [
 ```python
 ZIMZIM = {
     "BASE_URL": os.getenv("ZIMZIM_BASE_URL", "https://api.zimzim.uz"),
-    "PHONE": os.getenv("ZIMZIM_PHONE", "998912553205"),
-    "PASSWORD": os.getenv("ZIMZIM_PASSWORD", "2233"),
+    "PHONE": os.getenv("ZIMZIM_PHONE", "998901234567"),
+    "PASSWORD": os.getenv("ZIMZIM_PASSWORD", "your_password_here"),
     "TOKEN": os.getenv("ZIMZIM_TOKEN", ""),  # Agar statik token bo'lsa (ixtiyoriy)
     "TIMEOUT": 30.0,
     "MAX_RETRIES": 3,
@@ -185,7 +185,7 @@ python manage.py test_zimzim
 Yoki boshqa foydalanuvchi bilan tekshirish:
 
 ```bash
-python manage.py test_zimzim --phone 998912553205 --password 2233
+python manage.py test_zimzim --phone 998901234567 --password your_password_here
 ```
 
 ---
