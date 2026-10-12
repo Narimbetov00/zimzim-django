@@ -80,10 +80,13 @@ async def test_places_and_categories_sync_and_async() -> None:
         assert len(cats.data) == 1
         assert cats.data[0].name == "Фаст Фуд БУРГЕР"
 
-        # 3. Sync Kitcheners
+        # 3. Sync Kitcheners & Waiters
         chefs = client.users.get_kitcheners()
         assert len(chefs.data) == 1
         assert chefs.data[0].name == "ПОВАР"
+
+        waiters = client.users.get_all_waiters(page=2)
+        assert len(waiters.data) == 1
 
         # 4. Sync Z-Report
         z_rep = client.reports.get_z_report_by_cashier(

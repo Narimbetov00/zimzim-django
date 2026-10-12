@@ -113,21 +113,45 @@ class UserService(BaseService):
         """Retrieve all users with role 'waiter'."""
         return self.get_users(role="waiter", **kwargs)
 
-    def get_kitcheners(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    def get_kitcheners(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all kitcheners/chefs via user/all endpoint."""
-        return self.get_all_users(role="kitchener", **kwargs)
+        return self.get_all_users(role="kitchener", page=page, per_page=per_page, sort=sort, **kwargs)
 
-    def get_all_cashiers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    def get_all_cashiers(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all cashiers with full permissions and roles via user/all endpoint."""
-        return self.get_all_users(role="cashier", **kwargs)
+        return self.get_all_users(role="cashier", page=page, per_page=per_page, sort=sort, **kwargs)
 
-    def get_all_waiters(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    def get_all_waiters(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all waiters with full permissions and roles via user/all endpoint."""
-        return self.get_all_users(role="waiter", **kwargs)
+        return self.get_all_users(role="waiter", page=page, per_page=per_page, sort=sort, **kwargs)
 
-    def get_all_couriers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    def get_all_couriers(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all couriers with full permissions and roles via user/all endpoint."""
-        return self.get_all_users(role="courier", **kwargs)
+        return self.get_all_users(role="courier", page=page, per_page=per_page, sort=sort, **kwargs)
 
     def get_user_by_id(self, user_id: int, **kwargs: Any) -> Optional[User]:
         """Fetch a specific user by identifier."""
@@ -247,21 +271,45 @@ class AsyncUserService(BaseAsyncService):
         """Retrieve all users with role 'waiter' asynchronously."""
         return await self.get_users(role="waiter", **kwargs)
 
-    async def get_kitcheners(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    async def get_kitcheners(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all kitcheners/chefs via user/all endpoint asynchronously."""
-        return await self.get_all_users(role="kitchener", **kwargs)
+        return await self.get_all_users(role="kitchener", page=page, per_page=per_page, sort=sort, **kwargs)
 
-    async def get_all_cashiers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    async def get_all_cashiers(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all cashiers with full permissions and roles via user/all endpoint asynchronously."""
-        return await self.get_all_users(role="cashier", **kwargs)
+        return await self.get_all_users(role="cashier", page=page, per_page=per_page, sort=sort, **kwargs)
 
-    async def get_all_waiters(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    async def get_all_waiters(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all waiters with full permissions and roles via user/all endpoint asynchronously."""
-        return await self.get_all_users(role="waiter", **kwargs)
+        return await self.get_all_users(role="waiter", page=page, per_page=per_page, sort=sort, **kwargs)
 
-    async def get_all_couriers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+    async def get_all_couriers(
+        self,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all couriers with full permissions and roles via user/all endpoint asynchronously."""
-        return await self.get_all_users(role="courier", **kwargs)
+        return await self.get_all_users(role="courier", page=page, per_page=per_page, sort=sort, **kwargs)
 
     async def get_user_by_id(self, user_id: int, **kwargs: Any) -> Optional[User]:
         """Fetch a specific user by identifier asynchronously."""
