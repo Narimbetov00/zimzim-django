@@ -145,6 +145,14 @@ asyncio.run(run())
 * `get_waiter_report(start_at, end_at, raw=False)` — ofitsiantlar umumiy hisoboti.
 * `get_waiter_detail(user_id, start_at, end_at, raw=False)` — ofitsiant bo'yicha detallashgan buyurtmalar hisoboti.
 
+### 📈 `client.dashboard`
+* `get_sales_by_day(start_at, end_at, raw=False)` — kunlar kesimida savdo dinamikasi (`doy`, `count`, `goods_count`, `sum`, `date`).
+
+### 💰 `client.statistics`
+* `get_main_statistics(start_at, end_at, raw=False)` — umumiy biznes statistikasi (`sales`, `cashboxes`, `operating_profit`, `orders`, `storage`, `percentage` o'sish).
+* `get_sales_detail(start_at, end_at, raw=False)` — to'lov turlari bo'yicha tushumlar (`cash` / naqd, `click`, `uzum`, `yandex`, `uzcard`, `humo`).
+* `get_detail_statistics(start_at, end_at, key="salesDetail")` — batafsil statistik ma'lumotlar.
+
 > **Eslatma:** `start_at` va `end_at` parametrlariga bevosita `datetime`, `date` yoki Unix timestamp (`int`) berishingiz mumkin. Kutubxona ularni avtomatik tarzda kerakli formatga o'tkazadi.
 
 ---

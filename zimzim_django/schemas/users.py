@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 from pydantic import Field
 
 from zimzim_django.schemas.common import BaseSchema
@@ -47,14 +47,14 @@ class User(BaseSchema):
     id: int
     name: Optional[str] = None
     phone: Optional[str] = None
-    status: Optional[str] = None
+    status: Optional[Union[str, int]] = None
     role_id: Optional[int] = None
     role: Optional[UserRole] = None
     file: Optional[UserFile] = None
     organizations: Optional[List[Organization]] = Field(default_factory=list)
     storages: Optional[List[Storage]] = Field(default_factory=list)
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: Optional[Union[str, int]] = None
+    updated_at: Optional[Union[str, int]] = None
 
 
 class UserPaginationMeta(BaseSchema):

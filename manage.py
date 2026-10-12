@@ -27,7 +27,7 @@ if __name__ == "__main__":
                     }
                 },
                 ZIMZIM={
-                    "BASE_URL": os.getenv("ZIMZIM_BASE_URL", ""),
+                    "BASE_URL": os.getenv("ZIMZIM_BASE_URL", "https://api-kafe.zim-zim.uz"),
                     "PHONE": os.getenv("ZIMZIM_PHONE", "998901234567"),
                     "PASSWORD": os.getenv("ZIMZIM_PASSWORD", "your_password_here"),
                     "TIMEOUT": 30,

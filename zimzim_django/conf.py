@@ -14,7 +14,7 @@ class ZimZimSettings:
     """Settings wrapper for ZimZim integration."""
 
     DEFAULTS: Dict[str, Any] = {
-        "BASE_URL": "",
+        "BASE_URL": "https://api-kafe.zim-zim.uz",
         "PHONE": "",
         "PASSWORD": "",
         "TOKEN": "",

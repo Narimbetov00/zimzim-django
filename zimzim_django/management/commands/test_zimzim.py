@@ -1,8 +1,9 @@
-"""Management command to test ZimZim API connectivity and authentication."""
+"""Management command to test ZimZim API connectivity, auth, dashboard, and statistics."""
 
 from __future__ import annotations
 
 import time
+from datetime import datetime, timedelta
 from typing import Any
 
 from django.core.management.base import BaseCommand
@@ -12,7 +13,7 @@ from zimzim_django.exceptions import ZimZimError
 
 
 class Command(BaseCommand):
-    help = "Test ZimZim API connectivity and credentials."
+    help = "Test ZimZim API connectivity, authentication, users, dashboard, and statistics."
 
     def add_arguments(self, parser: Any) -> None:
         parser.add_argument(
@@ -28,15 +29,15 @@ class Command(BaseCommand):
         parser.add_argument(
             "--base-url",
             type=str,
-            help="Override base URL for test",
+            help="Override base URL for test (default: https://api-kafe.zim-zim.uz)",
         )
 
     def handle(self, *args: Any, **options: Any) -> None:
-        self.stdout.write(self.style.NOTICE("Testing connection to ZimZim API..."))
-
+        base_url = options.get("base_url") or "https://api-kafe.zim-zim.uz"
         phone = options.get("phone")
         password = options.get("password")
-        base_url = options.get("base_url")
+
+        self.stdout.write(self.style.MIGRATE_HEADING(f"Connecting to ZimZim API ({base_url})..."))
 
         client = ZimZimClient(
             base_url=base_url,
@@ -45,6 +46,7 @@ class Command(BaseCommand):
         )
 
         try:
+            # 1. Auth test
             start_time = time.time()
             token = client.authenticate()
             elapsed_ms = (time.time() - start_time) * 1000
@@ -52,19 +54,59 @@ class Command(BaseCommand):
             masked_token = f"{token[:8]}...{token[-6:]}" if len(token) > 14 else "***"
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"✓ ZimZim API authentication successful in {elapsed_ms:.2f}ms!\n"
-                    f"  Token: {masked_token}"
+                    f"✓ 1. Authentication successful in {elapsed_ms:.1f}ms! Token: {masked_token}"
                 )
             )
 
-            # Test fetching users
-            self.stdout.write(self.style.NOTICE("Testing user list retrieval..."))
+            # 2. Users test
             users = client.users.get_users(per_page=5)
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"✓ Successfully retrieved users! Count: {len(users.data)}"
+                    f"✓ 2. Users endpoint responded! Retrieved: {len(users.data)} user(s)"
                 )
             )
+
+            # 3. Dashboard sales-by-day test (last 7 days)
+            now = datetime.now()
+            start_7d = now - timedelta(days=7)
+            sales_days = client.dashboard.get_sales_by_day(start_at=start_7d, end_at=now)
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 3. Dashboard (Sales by day) responded! Days count: {len(sales_days.items)}"
+                )
+            )
+            if sales_days.items:
+                last_day = sales_days.items[-1]
+                self.stdout.write(
+                    f"     Oxirgi kun: {last_day.date} | Buyurtmalar: {last_day.count} | Summa: {last_day.sum} so'm"
+                )
+
+            # 4. Main statistics test
+            start_1d = now - timedelta(days=1)
+            main_stats = client.statistics.get_main_statistics(start_at=start_1d, end_at=now)
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 4. Main Statistics responded! Period: {main_stats.current.date if main_stats.current else 'N/A'}"
+                )
+            )
+            if main_stats.current:
+                self.stdout.write(
+                    f"     Savdo (Sales): {main_stats.current.sales:,.0f} | Kassa: {main_stats.current.cashboxes:,.0f}"
+                )
+
+            # 5. Sales detail (payment methods: NAK, UZUM, YANDEX, UZCARD, HUMO, CLICK)
+            sales_detail = client.statistics.get_sales_detail(start_at=start_1d, end_at=now)
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 5. Payment details (salesDetail) responded!"
+                )
+            )
+            self.stdout.write(
+                f"     Naqd: {sales_detail.cash or 0} | Click: {sales_detail.click or 0} | "
+                f"Payme/Uzum: {sales_detail.uzum or 0} | Uzcard: {sales_detail.uzcard or 0} | Humo: {sales_detail.humo or 0}"
+            )
+
+            self.stdout.write(self.style.SUCCESS("\n🎉 Barcha ZimZim API endpointlari 100% muvaffaqiyatli ishladi!"))
 
         except ZimZimError as exc:
             self.stdout.write(

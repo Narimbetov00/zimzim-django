@@ -8,7 +8,9 @@ import httpx
 
 from zimzim_django.conf import settings
 from zimzim_django.services.auth import AsyncAuthService, AuthService
+from zimzim_django.services.dashboard import AsyncDashboardService, DashboardService
 from zimzim_django.services.reports import AsyncReportService, ReportService
+from zimzim_django.services.statistics import AsyncStatisticsService, StatisticsService
 from zimzim_django.services.users import AsyncUserService, UserService
 from zimzim_django.transport.async_transport import AsyncTransport
 from zimzim_django.transport.sync_transport import SyncTransport
@@ -19,7 +21,7 @@ class ZimZimClient:
 
     Usage:
         client = ZimZimClient(
-            base_url="https://api.zimzim.uz",
+            base_url="https://api-kafe.zim-zim.uz",
             phone="998912553205",
             password="secret_password",
         )
@@ -30,6 +32,9 @@ class ZimZimClient:
         users = client.users.get_users()
         cashiers = client.users.get_cashiers()
         reports = client.reports.get_courier_report(start_at=..., end_at=...)
+        sales = client.dashboard.get_sales_by_day(start_at=..., end_at=...)
+        stats = client.statistics.get_main_statistics(start_at=..., end_at=...)
+        payments = client.statistics.get_sales_detail(start_at=..., end_at=...)
     """
 
     def __init__(
@@ -56,6 +61,8 @@ class ZimZimClient:
         self.auth = AuthService(self.transport)
         self.users = UserService(self.transport)
         self.reports = ReportService(self.transport)
+        self.dashboard = DashboardService(self.transport)
+        self.statistics = StatisticsService(self.transport)
 
     def authenticate(self) -> str:
         """Explicitly authenticate and refresh internal token."""
@@ -84,6 +91,7 @@ class AsyncZimZimClient:
         async with AsyncZimZimClient() as client:
             users = await client.users.get_users()
             reports = await client.reports.get_courier_report(start_at=..., end_at=...)
+            stats = await client.statistics.get_main_statistics(start_at=..., end_at=...)
     """
 
     def __init__(
@@ -110,6 +118,8 @@ class AsyncZimZimClient:
         self.auth = AsyncAuthService(self.transport)
         self.users = AsyncUserService(self.transport)
         self.reports = AsyncReportService(self.transport)
+        self.dashboard = AsyncDashboardService(self.transport)
+        self.statistics = AsyncStatisticsService(self.transport)
 
     async def authenticate(self) -> str:
         """Explicitly authenticate and refresh internal token asynchronously."""
