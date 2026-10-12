@@ -10,6 +10,14 @@ from django.core.management.base import BaseCommand
 
 from zimzim_django.client import ZimZimClient
 from zimzim_django.exceptions import ZimZimError
+from zimzim_django.schemas import (
+    CategoryListResponse,
+    OrdersOnTableReportResponse,
+    OrdersReportResponse,
+    PlaceListResponse,
+    UserAllListResponse,
+    ZReportResponse,
+)
 
 
 class Command(BaseCommand):
@@ -108,6 +116,7 @@ class Command(BaseCommand):
 
             # 6. Places test
             places = client.places.get_places()
+            assert isinstance(places, PlaceListResponse)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"✓ 6. Places endpoint responded! Retrieved: {len(places.data)} place(s)"
@@ -119,6 +128,7 @@ class Command(BaseCommand):
 
             # 7. Categories test
             categories = client.categories.get_menu_categories()
+            assert isinstance(categories, CategoryListResponse)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"✓ 7. Categories endpoint responded! Retrieved: {len(categories.data)} menu categories"
@@ -130,6 +140,7 @@ class Command(BaseCommand):
 
             # 8. All Users / Kitcheners and Cashiers test
             kitcheners = client.users.get_kitcheners()
+            assert isinstance(kitcheners, UserAllListResponse)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"✓ 8a. User/All (Kitcheners) responded! Retrieved: {len(kitcheners.data)} kitchener(s)"
@@ -140,6 +151,7 @@ class Command(BaseCommand):
                 self.stdout.write(f"      Oshpaz: {sample_chef.name} (ID: {sample_chef.id}, Tel: {sample_chef.phone})")
 
             all_cashiers = client.users.get_all_cashiers()
+            assert isinstance(all_cashiers, UserAllListResponse)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"✓ 8b. User/All (Cashiers) responded! Retrieved: {len(all_cashiers.data)} cashier(s)"
@@ -149,7 +161,6 @@ class Command(BaseCommand):
                 sample_cashier = all_cashiers.data[0]
                 self.stdout.write(f"      Kassir: {sample_cashier.name} (ID: {sample_cashier.id}, Tel: {sample_cashier.phone})")
 
-
             # 9. Z-Reports tests
             # Cashier Z-Report
             cashier_id = 42129
@@ -158,6 +169,7 @@ class Command(BaseCommand):
                 start_at=start_1d,
                 end_at=now,
             )
+            assert isinstance(z_cashier, ZReportResponse)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"✓ 9a. Z-Report (by Cashier {cashier_id}) responded! HTML length: {len(z_cashier.html)} chars"
@@ -172,6 +184,7 @@ class Command(BaseCommand):
                     start_at=start_1d,
                     end_at=now,
                 )
+                assert isinstance(z_place, ZReportResponse)
                 self.stdout.write(
                     self.style.SUCCESS(
                         f"✓ 9b. Z-Report (by Place {place_id}) responded! HTML length: {len(z_place.html)} chars"
@@ -186,6 +199,7 @@ class Command(BaseCommand):
                     start_at=start_1d,
                     end_at=now,
                 )
+                assert isinstance(z_menu, ZReportResponse)
                 self.stdout.write(
                     self.style.SUCCESS(
                         f"✓ 9c. Z-Report (by Menu {cat_id}) responded! HTML length: {len(z_menu.html)} chars"
@@ -198,6 +212,7 @@ class Command(BaseCommand):
                 end_at=1791831599,
                 per_page=20,
             )
+            assert isinstance(orders_res, OrdersReportResponse)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"✓ 10. Orders Report responded! Retrieved: {len(orders_res.data)} order(s), total: {orders_res.total}"
@@ -225,6 +240,7 @@ class Command(BaseCommand):
                 end_at=1791831599,
                 per_page=20,
             )
+            assert isinstance(table_orders_res, OrdersOnTableReportResponse)
             self.stdout.write(
                 self.style.SUCCESS(
                     f"✓ 11. Orders on Table Report responded! Retrieved: {len(table_orders_res.data)} table closure(s), total: {table_orders_res.total}"
