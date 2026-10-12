@@ -8,7 +8,9 @@ import httpx
 
 from zimzim_django.conf import settings
 from zimzim_django.services.auth import AsyncAuthService, AuthService
+from zimzim_django.services.categories import AsyncCategoryService, CategoryService
 from zimzim_django.services.dashboard import AsyncDashboardService, DashboardService
+from zimzim_django.services.places import AsyncPlaceService, PlaceService
 from zimzim_django.services.reports import AsyncReportService, ReportService
 from zimzim_django.services.statistics import AsyncStatisticsService, StatisticsService
 from zimzim_django.services.users import AsyncUserService, UserService
@@ -31,7 +33,10 @@ class ZimZimClient:
         # Call services:
         users = client.users.get_users()
         cashiers = client.users.get_cashiers()
-        reports = client.reports.get_courier_report(start_at=..., end_at=...)
+        kitcheners = client.users.get_kitcheners()
+        places = client.places.get_places()
+        categories = client.categories.get_categories(category_type=5)
+        z_report = client.reports.get_z_report_by_cashier(cashier_ids=42129, start_at=..., end_at=...)
         sales = client.dashboard.get_sales_by_day(start_at=..., end_at=...)
         stats = client.statistics.get_main_statistics(start_at=..., end_at=...)
         payments = client.statistics.get_sales_detail(start_at=..., end_at=...)
@@ -60,6 +65,8 @@ class ZimZimClient:
         # Attach domain services
         self.auth = AuthService(self.transport)
         self.users = UserService(self.transport)
+        self.places = PlaceService(self.transport)
+        self.categories = CategoryService(self.transport)
         self.reports = ReportService(self.transport)
         self.dashboard = DashboardService(self.transport)
         self.statistics = StatisticsService(self.transport)
@@ -90,6 +97,10 @@ class AsyncZimZimClient:
     Usage:
         async with AsyncZimZimClient() as client:
             users = await client.users.get_users()
+            kitcheners = await client.users.get_kitcheners()
+            places = await client.places.get_places()
+            categories = await client.categories.get_categories()
+            z_report = await client.reports.get_z_report_by_cashier(cashier_ids=42129, start_at=..., end_at=...)
             reports = await client.reports.get_courier_report(start_at=..., end_at=...)
             stats = await client.statistics.get_main_statistics(start_at=..., end_at=...)
     """
@@ -117,6 +128,8 @@ class AsyncZimZimClient:
         # Attach domain services
         self.auth = AsyncAuthService(self.transport)
         self.users = AsyncUserService(self.transport)
+        self.places = AsyncPlaceService(self.transport)
+        self.categories = AsyncCategoryService(self.transport)
         self.reports = AsyncReportService(self.transport)
         self.dashboard = AsyncDashboardService(self.transport)
         self.statistics = AsyncStatisticsService(self.transport)

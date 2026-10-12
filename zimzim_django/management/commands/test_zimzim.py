@@ -106,7 +106,82 @@ class Command(BaseCommand):
                 f"Payme/Uzum: {sales_detail.uzum or 0} | Uzcard: {sales_detail.uzcard or 0} | Humo: {sales_detail.humo or 0}"
             )
 
-            self.stdout.write(self.style.SUCCESS("\n🎉 Barcha ZimZim API endpointlari 100% muvaffaqiyatli ishladi!"))
+            # 6. Places test
+            places = client.places.get_places()
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 6. Places endpoint responded! Retrieved: {len(places.data)} place(s)"
+                )
+            )
+            if places.data:
+                sample_place = places.data[0]
+                self.stdout.write(f"     Joy: {sample_place.name} (ID: {sample_place.id}, Tip: {sample_place.tip}%)")
+
+            # 7. Categories test
+            categories = client.categories.get_menu_categories()
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 7. Categories endpoint responded! Retrieved: {len(categories.data)} menu categories"
+                )
+            )
+            if categories.data:
+                sample_cat = categories.data[0]
+                self.stdout.write(f"     Kategoriya: {sample_cat.name} (ID: {sample_cat.id})")
+
+            # 8. All Users / Kitcheners test
+            kitcheners = client.users.get_kitcheners()
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 8. User/All (Kitcheners) responded! Retrieved: {len(kitcheners.data)} kitchener(s)"
+                )
+            )
+            if kitcheners.data:
+                sample_chef = kitcheners.data[0]
+                self.stdout.write(f"     Oshpaz: {sample_chef.name} (ID: {sample_chef.id}, Tel: {sample_chef.phone})")
+
+            # 9. Z-Reports tests
+            # Cashier Z-Report
+            cashier_id = 42129
+            z_cashier = client.reports.get_z_report_by_cashier(
+                cashier_ids=cashier_id,
+                start_at=start_1d,
+                end_at=now,
+            )
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 9a. Z-Report (by Cashier {cashier_id}) responded! HTML length: {len(z_cashier.html)} chars"
+                )
+            )
+
+            # Place Z-Report
+            if places.data:
+                place_id = places.data[0].id
+                z_place = client.reports.get_z_report_by_place(
+                    place_ids=place_id,
+                    start_at=start_1d,
+                    end_at=now,
+                )
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"✓ 9b. Z-Report (by Place {place_id}) responded! HTML length: {len(z_place.html)} chars"
+                    )
+                )
+
+            # Menu Z-Report
+            if categories.data:
+                cat_id = categories.data[0].id
+                z_menu = client.reports.get_z_report_by_menu(
+                    menu_ids=cat_id,
+                    start_at=start_1d,
+                    end_at=now,
+                )
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"✓ 9c. Z-Report (by Menu {cat_id}) responded! HTML length: {len(z_menu.html)} chars"
+                    )
+                )
+
+            self.stdout.write(self.style.SUCCESS("\n🎉 Barcha ZimZim API endpointlari (shu jumladan yangi Z-Report, Joylar, Kategoriyalar, Oshpazlar) 100% muvaffaqiyatli ishladi!"))
 
         except ZimZimError as exc:
             self.stdout.write(
@@ -118,3 +193,4 @@ class Command(BaseCommand):
             )
         finally:
             client.close()
+

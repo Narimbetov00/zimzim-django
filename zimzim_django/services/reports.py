@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 from zimzim_django.schemas.reports import (
     CourierDetailResponse,
     CourierReportResponse,
     WaiterDetailResponse,
     WaiterReportResponse,
+    ZReportResponse,
 )
 from zimzim_django.services.base import BaseAsyncService, BaseService
 
@@ -19,6 +20,15 @@ class ReportService(BaseService):
 
     COURIER_ENDPOINT = "api/v1/app/reports/courier"
     WAITER_ENDPOINT = "api/v1/app/reports/waiter"
+    Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
+
+    @staticmethod
+    def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
+        if ids is None:
+            return None
+        if isinstance(ids, list):
+            return ",".join(str(i) for i in ids)
+        return str(ids)
 
     def get_courier_report(
         self,
@@ -146,12 +156,141 @@ class ReportService(BaseService):
             return WaiterDetailResponse(orders=data, user_id=user_id, start_at=start_ts, end_at=end_ts)
         return WaiterDetailResponse()
 
+    def get_z_report(
+        self,
+        by: str,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        cashier_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        waiter_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        waiter_percent: Optional[Union[int, float]] = None,
+        kitchener_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        place_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        menu_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve printable Z-Report receipt HTML for cashiers, waiters, kitcheners, places, or menu."""
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "by": by,
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if cashier_ids is not None:
+            params["cashier_ids"] = self._format_id_param(cashier_ids)
+        if waiter_ids is not None:
+            params["waiter_ids"] = self._format_id_param(waiter_ids)
+        if waiter_percent is not None:
+            params["waiter_percent"] = waiter_percent
+        if kitchener_ids is not None:
+            params["kitchener_ids"] = self._format_id_param(kitchener_ids)
+        if place_ids is not None:
+            params["place_ids"] = self._format_id_param(place_ids)
+        if menu_ids is not None:
+            params["menu_ids"] = self._format_id_param(menu_ids)
+        if extra_params:
+            params.update(extra_params)
+
+        content = self.transport.request(
+            method="GET",
+            path=self.Z_REPORT_ENDPOINT,
+            params=params,
+            return_text=True,
+        )
+
+        if raw:
+            return content
+
+        target_ids = (
+            cashier_ids or waiter_ids or kitchener_ids or place_ids or menu_ids
+        )
+        return ZReportResponse(
+            html=str(content),
+            by=by,
+            start_at=start_ts,
+            end_at=end_ts,
+            target_ids=target_ids,
+        )
+
+    def get_z_report_by_cashier(
+        self,
+        cashier_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific cashier(s)."""
+        return self.get_z_report(by="cashier", cashier_ids=cashier_ids, start_at=start_at, end_at=end_at, **kwargs)
+
+    def get_z_report_by_waiter(
+        self,
+        waiter_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        waiter_percent: Optional[Union[int, float]] = 1,
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific waiter(s)."""
+        return self.get_z_report(
+            by="waiter",
+            waiter_ids=waiter_ids,
+            waiter_percent=waiter_percent,
+            start_at=start_at,
+            end_at=end_at,
+            **kwargs,
+        )
+
+    def get_z_report_by_kitchener(
+        self,
+        kitchener_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific kitchener(s) / chef(s)."""
+        return self.get_z_report(by="kitchener", kitchener_ids=kitchener_ids, start_at=start_at, end_at=end_at, **kwargs)
+
+    def get_z_report_by_place(
+        self,
+        place_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific place(s) / dining area(s)."""
+        return self.get_z_report(by="place", place_ids=place_ids, start_at=start_at, end_at=end_at, **kwargs)
+
+    def get_z_report_by_menu(
+        self,
+        menu_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific menu category(ies)."""
+        return self.get_z_report(by="menu", menu_ids=menu_ids, start_at=start_at, end_at=end_at, **kwargs)
+
 
 class AsyncReportService(BaseAsyncService):
     """Asynchronous reports service."""
 
     COURIER_ENDPOINT = "api/v1/app/reports/courier"
     WAITER_ENDPOINT = "api/v1/app/reports/waiter"
+    Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
+
+    @staticmethod
+    def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
+        if ids is None:
+            return None
+        if isinstance(ids, list):
+            return ",".join(str(i) for i in ids)
+        return str(ids)
 
     async def get_courier_report(
         self,
@@ -278,3 +417,124 @@ class AsyncReportService(BaseAsyncService):
         elif isinstance(data, list):
             return WaiterDetailResponse(orders=data, user_id=user_id, start_at=start_ts, end_at=end_ts)
         return WaiterDetailResponse()
+
+    async def get_z_report(
+        self,
+        by: str,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        cashier_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        waiter_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        waiter_percent: Optional[Union[int, float]] = None,
+        kitchener_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        place_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        menu_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve printable Z-Report receipt HTML asynchronously."""
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "by": by,
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if cashier_ids is not None:
+            params["cashier_ids"] = self._format_id_param(cashier_ids)
+        if waiter_ids is not None:
+            params["waiter_ids"] = self._format_id_param(waiter_ids)
+        if waiter_percent is not None:
+            params["waiter_percent"] = waiter_percent
+        if kitchener_ids is not None:
+            params["kitchener_ids"] = self._format_id_param(kitchener_ids)
+        if place_ids is not None:
+            params["place_ids"] = self._format_id_param(place_ids)
+        if menu_ids is not None:
+            params["menu_ids"] = self._format_id_param(menu_ids)
+        if extra_params:
+            params.update(extra_params)
+
+        content = await self.transport.request(
+            method="GET",
+            path=self.Z_REPORT_ENDPOINT,
+            params=params,
+            return_text=True,
+        )
+
+        if raw:
+            return content
+
+        target_ids = (
+            cashier_ids or waiter_ids or kitchener_ids or place_ids or menu_ids
+        )
+        return ZReportResponse(
+            html=str(content),
+            by=by,
+            start_at=start_ts,
+            end_at=end_ts,
+            target_ids=target_ids,
+        )
+
+    async def get_z_report_by_cashier(
+        self,
+        cashier_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific cashier(s) asynchronously."""
+        return await self.get_z_report(by="cashier", cashier_ids=cashier_ids, start_at=start_at, end_at=end_at, **kwargs)
+
+    async def get_z_report_by_waiter(
+        self,
+        waiter_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        waiter_percent: Optional[Union[int, float]] = 1,
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific waiter(s) asynchronously."""
+        return await self.get_z_report(
+            by="waiter",
+            waiter_ids=waiter_ids,
+            waiter_percent=waiter_percent,
+            start_at=start_at,
+            end_at=end_at,
+            **kwargs,
+        )
+
+    async def get_z_report_by_kitchener(
+        self,
+        kitchener_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific kitchener(s) / chef(s) asynchronously."""
+        return await self.get_z_report(by="kitchener", kitchener_ids=kitchener_ids, start_at=start_at, end_at=end_at, **kwargs)
+
+    async def get_z_report_by_place(
+        self,
+        place_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific place(s) / dining area(s) asynchronously."""
+        return await self.get_z_report(by="place", place_ids=place_ids, start_at=start_at, end_at=end_at, **kwargs)
+
+    async def get_z_report_by_menu(
+        self,
+        menu_ids: Union[int, str, List[Union[int, str]]],
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        **kwargs: Any,
+    ) -> Union[ZReportResponse, str]:
+        """Retrieve Z-Report for specific menu category(ies) asynchronously."""
+        return await self.get_z_report(by="menu", menu_ids=menu_ids, start_at=start_at, end_at=end_at, **kwargs)
+

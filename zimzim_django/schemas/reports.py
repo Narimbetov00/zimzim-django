@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 from pydantic import Field
 
 from zimzim_django.schemas.common import BaseSchema
@@ -69,3 +69,22 @@ class WaiterDetailResponse(BaseSchema):
     summary: Optional[Dict[str, Any]] = None
     start_at: Optional[int] = None
     end_at: Optional[int] = None
+
+
+class ZReportResponse(BaseSchema):
+    """Z-Report printable receipt response containing HTML."""
+
+    html: str
+    by: str
+    start_at: Optional[int] = None
+    end_at: Optional[int] = None
+    target_ids: Optional[Union[int, str, List[Union[int, str]]]] = None
+
+    def __str__(self) -> str:
+        return self.html
+
+    def save_html(self, file_path: str) -> None:
+        """Save HTML receipt to a local file."""
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(self.html)
+

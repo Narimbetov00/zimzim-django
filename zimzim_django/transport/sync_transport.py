@@ -100,10 +100,11 @@ class SyncTransport(BaseTransport):
         json_data: Optional[Any] = None,
         headers: Optional[Dict[str, str]] = None,
         require_auth: bool = True,
+        return_text: bool = False,
     ) -> Any:
         """Execute HTTP request with authentication and retry logic."""
         url = self.build_url(path)
-        req_headers = {"Accept": "application/json"}
+        req_headers = {"Accept": "application/json, text/html, */*"}
         if headers:
             req_headers.update(headers)
 
@@ -139,6 +140,12 @@ class SyncTransport(BaseTransport):
                 req_headers["Authorization"] = f"Bearer {new_token}"
                 continue
 
+            # Check if text is explicitly requested
+            if return_text:
+                if response.status_code >= 400:
+                    self.handle_error_response(response.status_code, {}, response.text)
+                return response.text
+
             # Process JSON response
             try:
                 data = response.json()
@@ -147,6 +154,11 @@ class SyncTransport(BaseTransport):
 
             if response.status_code >= 400:
                 self.handle_error_response(response.status_code, data, response.text)
+
+            # If response is HTML or text and JSON couldn't be parsed
+            content_type = response.headers.get("content-type", "").lower()
+            if ("text/html" in content_type or "text/plain" in content_type) and not data:
+                return response.text
 
             return data
 

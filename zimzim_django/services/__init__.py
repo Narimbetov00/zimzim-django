@@ -2,22 +2,29 @@
 
 from zimzim_django.services.auth import AsyncAuthService, AuthService
 from zimzim_django.services.base import BaseAsyncService, BaseService
+from zimzim_django.services.categories import AsyncCategoryService, CategoryService
 from zimzim_django.services.dashboard import AsyncDashboardService, DashboardService
+from zimzim_django.services.places import AsyncPlaceService, PlaceService
 from zimzim_django.services.reports import AsyncReportService, ReportService
 from zimzim_django.services.statistics import AsyncStatisticsService, StatisticsService
 from zimzim_django.services.users import AsyncUserService, UserService
 
 __all__ = [
     "AsyncAuthService",
+    "AsyncCategoryService",
     "AsyncDashboardService",
+    "AsyncPlaceService",
     "AsyncReportService",
     "AsyncStatisticsService",
     "AsyncUserService",
     "AuthService",
     "BaseAsyncService",
     "BaseService",
+    "CategoryService",
     "DashboardService",
+    "PlaceService",
     "ReportService",
     "StatisticsService",
     "UserService",
 ]
+

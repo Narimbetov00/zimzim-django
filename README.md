@@ -134,16 +134,35 @@ asyncio.run(run())
 
 ### 👥 `client.users`
 * `get_users(include=..., per_page=50, sort="id", role=None, raw=False)` — xodimlar ro'yxati.
+* `get_all_users(role=None, user_type=1, page=1, per_page=15, sort=None)` — barcha foydalanuvchilar (`api/v1/app/user/all`).
+* `get_kitcheners(...)` — oshpazlar (`role="kitchener"`).
 * `get_cashiers(...)` — faqat kassirlar.
 * `get_couriers(...)` — faqat kuryerlar.
 * `get_waiters(...)` — faqat ofitsiantlar.
 * `get_user_by_id(user_id)` — ID bo'yicha xodim ma'lumoti.
 
-### 📊 `client.reports`
+### 🍽️ `client.places`
+* `get_places(page=1, per_page=15, sort=None)` — zallar, xonalar va stollar ro'yxati (`ТЕРАССА`, `БОЛЬШОЙ ЗАЛ`, `КАБИНА`, ...).
+* `get_place_by_id(place_id)` — bitta joy ma'lumotlari.
+
+### 📑 `client.categories`
+* `get_categories(category_type=None, parent_id=None, sort="name", page=1, per_page=15)` — menyu va toifalar iyerarxiyasi.
+* `get_menu_categories(...)` — asosiy taomlar menyusi toifalari (`type=5`).
+* `get_category_by_id(category_id)` — bitta toifa ma'lumotlari.
+
+### 🧾 `client.reports`
 * `get_courier_report(start_at, end_at, raw=False)` — kuryerlar umumiy hisoboti.
-* `get_courier_detail(user_id, start_at, end_at, raw=False)` — kuryer bo'yicha detallashgan buyurtmalar hisoboti.
+* `get_courier_detail(user_id, start_at, end_at, raw=False)` — kuryer bo'yicha detallashgan hisobot.
 * `get_waiter_report(start_at, end_at, raw=False)` — ofitsiantlar umumiy hisoboti.
-* `get_waiter_detail(user_id, start_at, end_at, raw=False)` — ofitsiant bo'yicha detallashgan buyurtmalar hisoboti.
+* `get_waiter_detail(user_id, start_at, end_at, raw=False)` — ofitsiant bo'yicha detallashgan hisobot.
+* `get_z_report(by, start_at, end_at, ...)` — universal Z-Hisobot (HTML chek shabloni).
+* `get_z_report_by_cashier(cashier_ids, start_at, end_at)` — kassir bo'yicha Z-Hisobot.
+* `get_z_report_by_waiter(waiter_ids, start_at, end_at, waiter_percent=1)` — ofitsiant bo'yicha Z-Hisobot.
+* `get_z_report_by_kitchener(kitchener_ids, start_at, end_at)` — oshpaz/oshxona bo'yicha Z-Hisobot.
+* `get_z_report_by_place(place_ids, start_at, end_at)` — zal/joy bo'yicha Z-Hisobot.
+* `get_z_report_by_menu(menu_ids, start_at, end_at)` — menyu toifasi bo'yicha Z-Hisobot.
+
+> **Eslatma:** Z-Hisobot natijasi `ZReportResponse` obyektida qaytadi. Uning `html` maydoni to'liq chek HTML kodi bo'lib, `z_rep.save_html("kassir_z_report.html")` orqali saqlash yoki to'g'ridan-to'g'ri termal printerga yuborish mumkin!
 
 ### 📈 `client.dashboard`
 * `get_sales_by_day(start_at, end_at, raw=False)` — kunlar kesimida savdo dinamikasi (`doy`, `count`, `goods_count`, `sum`, `date`).

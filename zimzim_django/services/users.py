@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Union
 
-from zimzim_django.schemas.users import User, UserListResponse
+from zimzim_django.schemas.users import User, UserAllListResponse, UserListResponse
 from zimzim_django.services.base import BaseAsyncService, BaseService
 
 
@@ -12,6 +12,7 @@ class UserService(BaseService):
     """Synchronous user and staff service."""
 
     ENDPOINT = "api/v1/app/user"
+    ALL_ENDPOINT = "api/v1/app/user/all"
 
     def get_users(
         self,
@@ -59,6 +60,47 @@ class UserService(BaseService):
 
         return UserListResponse()
 
+    def get_all_users(
+        self,
+        role: Optional[str] = None,
+        user_type: Optional[int] = 1,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_filters: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve paginated users from user/all with role and type filters."""
+        params: Dict[str, Any] = {
+            "page": page,
+            "per_page": per_page,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if role:
+            params["filter[role.role]"] = role
+        if user_type is not None:
+            params["filter[type]"] = user_type
+        if sort:
+            params["sort"] = sort
+        if extra_filters:
+            params.update(extra_filters)
+
+        data = self.transport.request(
+            method="GET",
+            path=self.ALL_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+        if isinstance(data, dict):
+            return UserAllListResponse.model_validate(data)
+        elif isinstance(data, list):
+            return UserAllListResponse(data=[User.model_validate(u) for u in data])
+        return UserAllListResponse()
+
     def get_cashiers(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'cashier'."""
         return self.get_users(role="cashier", **kwargs)
@@ -70,6 +112,10 @@ class UserService(BaseService):
     def get_waiters(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'waiter'."""
         return self.get_users(role="waiter", **kwargs)
+
+    def get_kitcheners(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all kitcheners/chefs via user/all endpoint."""
+        return self.get_all_users(role="kitchener", **kwargs)
 
     def get_user_by_id(self, user_id: int, **kwargs: Any) -> Optional[User]:
         """Fetch a specific user by identifier."""
@@ -88,6 +134,7 @@ class AsyncUserService(BaseAsyncService):
     """Asynchronous user and staff service."""
 
     ENDPOINT = "api/v1/app/user"
+    ALL_ENDPOINT = "api/v1/app/user/all"
 
     async def get_users(
         self,
@@ -135,6 +182,47 @@ class AsyncUserService(BaseAsyncService):
 
         return UserListResponse()
 
+    async def get_all_users(
+        self,
+        role: Optional[str] = None,
+        user_type: Optional[int] = 1,
+        page: int = 1,
+        per_page: int = 15,
+        sort: Optional[str] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_filters: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve paginated users from user/all asynchronously."""
+        params: Dict[str, Any] = {
+            "page": page,
+            "per_page": per_page,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if role:
+            params["filter[role.role]"] = role
+        if user_type is not None:
+            params["filter[type]"] = user_type
+        if sort:
+            params["sort"] = sort
+        if extra_filters:
+            params.update(extra_filters)
+
+        data = await self.transport.request(
+            method="GET",
+            path=self.ALL_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+        if isinstance(data, dict):
+            return UserAllListResponse.model_validate(data)
+        elif isinstance(data, list):
+            return UserAllListResponse(data=[User.model_validate(u) for u in data])
+        return UserAllListResponse()
+
     async def get_cashiers(self, **kwargs: Any) -> UserListResponse:
         """Retrieve all users with role 'cashier' asynchronously."""
         return await self.get_users(role="cashier", **kwargs)
@@ -147,6 +235,10 @@ class AsyncUserService(BaseAsyncService):
         """Retrieve all users with role 'waiter' asynchronously."""
         return await self.get_users(role="waiter", **kwargs)
 
+    async def get_kitcheners(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all kitcheners/chefs via user/all endpoint asynchronously."""
+        return await self.get_all_users(role="kitchener", **kwargs)
+
     async def get_user_by_id(self, user_id: int, **kwargs: Any) -> Optional[User]:
         """Fetch a specific user by identifier asynchronously."""
         data = await self.transport.request(
@@ -158,3 +250,4 @@ class AsyncUserService(BaseAsyncService):
             user_data = data.get("data") or data
             return User.model_validate(user_data)
         return None
+

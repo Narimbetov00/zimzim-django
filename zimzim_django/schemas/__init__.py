@@ -5,13 +5,23 @@ from zimzim_django.schemas.auth import (
     SignInRequest,
     SignInResponse,
 )
+from zimzim_django.schemas.categories import (
+    Category,
+    CategoryListResponse,
+)
 from zimzim_django.schemas.common import (
     APIResponseEnvelope,
     BaseSchema,
+    PaginatedResponse,
+    PaginationLink,
 )
 from zimzim_django.schemas.dashboard import (
     DailySaleItem,
     SalesByDayResponse,
+)
+from zimzim_django.schemas.places import (
+    Place,
+    PlaceListResponse,
 )
 from zimzim_django.schemas.reports import (
     CourierDetailResponse,
@@ -20,6 +30,7 @@ from zimzim_django.schemas.reports import (
     WaiterDetailResponse,
     WaiterReportResponse,
     WaiterSummary,
+    ZReportResponse,
 )
 from zimzim_django.schemas.statistics import (
     DebtorCreditor,
@@ -31,8 +42,10 @@ from zimzim_django.schemas.statistics import (
 )
 from zimzim_django.schemas.users import (
     Organization,
+    RolePermission,
     Storage,
     User,
+    UserAllListResponse,
     UserFile,
     UserListResponse,
     UserPaginationMeta,
@@ -43,6 +56,8 @@ __all__ = [
     "APIResponseEnvelope",
     "AuthTokenSuccess",
     "BaseSchema",
+    "Category",
+    "CategoryListResponse",
     "CourierDetailResponse",
     "CourierReportResponse",
     "CourierSummary",
@@ -51,6 +66,11 @@ __all__ = [
     "DebtorCreditorAmount",
     "MainStatisticsResponse",
     "Organization",
+    "PaginatedResponse",
+    "PaginationLink",
+    "Place",
+    "PlaceListResponse",
+    "RolePermission",
     "SalesByDayResponse",
     "SalesDetailResponse",
     "SignInRequest",
@@ -59,6 +79,7 @@ __all__ = [
     "StatisticsPeriodMetrics",
     "Storage",
     "User",
+    "UserAllListResponse",
     "UserFile",
     "UserListResponse",
     "UserPaginationMeta",
@@ -66,4 +87,5 @@ __all__ = [
     "WaiterDetailResponse",
     "WaiterReportResponse",
     "WaiterSummary",
+    "ZReportResponse",
 ]
