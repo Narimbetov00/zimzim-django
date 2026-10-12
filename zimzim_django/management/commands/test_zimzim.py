@@ -192,7 +192,34 @@ class Command(BaseCommand):
                     )
                 )
 
-            self.stdout.write(self.style.SUCCESS("\n🎉 Barcha ZimZim API endpointlari (shu jumladan yangi Z-Report, Joylar, Kategoriyalar, Oshpazlar) 100% muvaffaqiyatli ishladi!"))
+            # 10. Orders Report test
+            orders_res = client.reports.get_orders_report(
+                start_at=1791745200,
+                end_at=1791831599,
+                per_page=20,
+            )
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 10. Orders Report responded! Retrieved: {len(orders_res.data)} order(s), total: {orders_res.total}"
+                )
+            )
+            if orders_res.data:
+                first_order = orders_res.data[0]
+                waiter_name = first_order.user.name if first_order.user else "N/A"
+                table_str = f"Table {first_order.table.number}" if first_order.table else "No table"
+                self.stdout.write(
+                    f"      Buyurtma #{first_order.id} | Turi: {first_order.order_type_label} | Narx: {first_order.total_price_float:,.0f} so'm | Ofitsiant: {waiter_name} | {table_str}"
+                )
+                self.stdout.write(
+                    f"      Mahsulotlar soni: {len(first_order.goods)}"
+                )
+                if first_order.goods and first_order.goods[0].dish:
+                    sample_dish = first_order.goods[0].dish
+                    self.stdout.write(
+                        f"      1-taom: {sample_dish.name} (narxi: {sample_dish.price} so'm)"
+                    )
+
+            self.stdout.write(self.style.SUCCESS("\n🎉 Barcha ZimZim API endpointlari (shu jumladan Buyurtmalar hisoboti, Z-Report, Joylar, Kategoriyalar, Xodimlar) 100% muvaffaqiyatli ishladi!"))
 
         except ZimZimError as exc:
             self.stdout.write(

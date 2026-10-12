@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Union
 
+from zimzim_django.schemas.orders import OrdersReportResponse
 from zimzim_django.schemas.reports import (
     CourierDetailResponse,
     CourierReportResponse,
@@ -21,6 +22,7 @@ class ReportService(BaseService):
     COURIER_ENDPOINT = "api/v1/app/reports/courier"
     WAITER_ENDPOINT = "api/v1/app/reports/waiter"
     Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
+    ORDERS_ENDPOINT = "api/v1/app/reports/orders"
 
     @staticmethod
     def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
@@ -276,6 +278,73 @@ class ReportService(BaseService):
         """Retrieve Z-Report for specific menu category(ies)."""
         return self.get_z_report(by="menu", menu_ids=menu_ids, start_at=start_at, end_at=end_at, **kwargs)
 
+    def get_orders_report(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        include: Optional[Union[str, List[str]]] = "goods,goods.dish.category,cashier,courier,info,transactions.paymentType,user,client,table.place",
+        per_page: int = 20,
+        page: int = 1,
+        sort: str = "-id",
+        status: Optional[Union[int, str]] = None,
+        order_type: Optional[Union[int, str]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[OrdersReportResponse, Dict[str, Any]]:
+        """Retrieve paginated orders report with goods, dishes, table, cashier and courier details.
+
+        :param start_at: Start timestamp or date/datetime.
+        :param end_at: End timestamp or date/datetime.
+        :param include: Relation inclusion string or list of relations (e.g. goods, table.place).
+        :param per_page: Number of orders per page (default: 20).
+        :param page: Page number (default: 1).
+        :param sort: Sorting order (default: '-id').
+        :param status: Filter by order status.
+        :param order_type: Filter by order type (1=dine-in, 2=takeaway, 3=delivery).
+        :param lang: Language code (_l parameter, default: 'en').
+        :param format_type: Response format (_f parameter, default: 'json').
+        :param extra_params: Additional custom query parameters.
+        :param raw: If True, returns raw dict/list response.
+        :return: OrdersReportResponse instance or raw dictionary.
+        """
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "per_page": per_page,
+            "page": page,
+            "sort": sort,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if include:
+            if isinstance(include, list):
+                params["include"] = ",".join(include)
+            else:
+                params["include"] = str(include)
+        if status is not None:
+            params["status"] = status
+        if order_type is not None:
+            params["type"] = order_type
+        if extra_params:
+            params.update(extra_params)
+
+        data = self.transport.request(
+            method="GET",
+            path=self.ORDERS_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+        if isinstance(data, dict):
+            return OrdersReportResponse.model_validate(data)
+        elif isinstance(data, list):
+            return OrdersReportResponse(data=data)
+        return OrdersReportResponse()
+
 
 class AsyncReportService(BaseAsyncService):
     """Asynchronous reports service."""
@@ -283,6 +352,7 @@ class AsyncReportService(BaseAsyncService):
     COURIER_ENDPOINT = "api/v1/app/reports/courier"
     WAITER_ENDPOINT = "api/v1/app/reports/waiter"
     Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
+    ORDERS_ENDPOINT = "api/v1/app/reports/orders"
 
     @staticmethod
     def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
@@ -537,4 +607,71 @@ class AsyncReportService(BaseAsyncService):
     ) -> Union[ZReportResponse, str]:
         """Retrieve Z-Report for specific menu category(ies) asynchronously."""
         return await self.get_z_report(by="menu", menu_ids=menu_ids, start_at=start_at, end_at=end_at, **kwargs)
+
+    async def get_orders_report(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        include: Optional[Union[str, List[str]]] = "goods,goods.dish.category,cashier,courier,info,transactions.paymentType,user,client,table.place",
+        per_page: int = 20,
+        page: int = 1,
+        sort: str = "-id",
+        status: Optional[Union[int, str]] = None,
+        order_type: Optional[Union[int, str]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[OrdersReportResponse, Dict[str, Any]]:
+        """Retrieve paginated orders report asynchronously.
+
+        :param start_at: Start timestamp or date/datetime.
+        :param end_at: End timestamp or date/datetime.
+        :param include: Relation inclusion string or list of relations (e.g. goods, table.place).
+        :param per_page: Number of orders per page (default: 20).
+        :param page: Page number (default: 1).
+        :param sort: Sorting order (default: '-id').
+        :param status: Filter by order status.
+        :param order_type: Filter by order type (1=dine-in, 2=takeaway, 3=delivery).
+        :param lang: Language code (_l parameter, default: 'en').
+        :param format_type: Response format (_f parameter, default: 'json').
+        :param extra_params: Additional custom query parameters.
+        :param raw: If True, returns raw dict/list response.
+        :return: OrdersReportResponse instance or raw dictionary.
+        """
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "per_page": per_page,
+            "page": page,
+            "sort": sort,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if include:
+            if isinstance(include, list):
+                params["include"] = ",".join(include)
+            else:
+                params["include"] = str(include)
+        if status is not None:
+            params["status"] = status
+        if order_type is not None:
+            params["type"] = order_type
+        if extra_params:
+            params.update(extra_params)
+
+        data = await self.transport.request(
+            method="GET",
+            path=self.ORDERS_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+        if isinstance(data, dict):
+            return OrdersReportResponse.model_validate(data)
+        elif isinstance(data, list):
+            return OrdersReportResponse(data=data)
+        return OrdersReportResponse()
 
