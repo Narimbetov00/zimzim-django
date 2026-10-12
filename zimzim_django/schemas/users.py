@@ -22,7 +22,7 @@ class RolePermission(BaseSchema):
     """Permission assigned to a role."""
 
     role: Optional[str] = None
-    permissions: Optional[List[str]] = Field(default_factory=list)
+    permissions: Optional[List[Union[str, int, Any]]] = Field(default_factory=list)
 
 
 class Organization(BaseSchema):
@@ -90,6 +90,17 @@ class User(BaseSchema):
     can_view_closed_orders: Optional[Union[int, bool]] = None
     can_get_lead: Optional[Union[int, bool]] = None
     can_change_order_type: Optional[Union[int, bool]] = None
+    can_change_marking_code: Optional[Union[int, str, bool]] = None
+    participates_in_rating: Optional[Union[int, bool]] = None
+    birth_date: Optional[str] = None
+    external_user_uuid: Optional[str] = None
+    department_id: Optional[int] = None
+    c_id: Optional[Union[int, str]] = None
+    rfid_id: Optional[Union[int, str]] = None
+    lang: Optional[str] = None
+    mobile_phone: Optional[str] = None
+    print_socket: Optional[Union[int, bool]] = None
+    print_cancel: Optional[Union[int, bool]] = None
     created_at: Optional[Union[str, int]] = None
     updated_at: Optional[Union[str, int]] = None
     deleted_at: Optional[str] = None

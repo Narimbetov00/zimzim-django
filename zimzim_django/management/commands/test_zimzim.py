@@ -128,16 +128,27 @@ class Command(BaseCommand):
                 sample_cat = categories.data[0]
                 self.stdout.write(f"     Kategoriya: {sample_cat.name} (ID: {sample_cat.id})")
 
-            # 8. All Users / Kitcheners test
+            # 8. All Users / Kitcheners and Cashiers test
             kitcheners = client.users.get_kitcheners()
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"✓ 8. User/All (Kitcheners) responded! Retrieved: {len(kitcheners.data)} kitchener(s)"
+                    f"✓ 8a. User/All (Kitcheners) responded! Retrieved: {len(kitcheners.data)} kitchener(s)"
                 )
             )
             if kitcheners.data:
                 sample_chef = kitcheners.data[0]
-                self.stdout.write(f"     Oshpaz: {sample_chef.name} (ID: {sample_chef.id}, Tel: {sample_chef.phone})")
+                self.stdout.write(f"      Oshpaz: {sample_chef.name} (ID: {sample_chef.id}, Tel: {sample_chef.phone})")
+
+            all_cashiers = client.users.get_all_cashiers()
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 8b. User/All (Cashiers) responded! Retrieved: {len(all_cashiers.data)} cashier(s)"
+                )
+            )
+            if all_cashiers.data:
+                sample_cashier = all_cashiers.data[0]
+                self.stdout.write(f"      Kassir: {sample_cashier.name} (ID: {sample_cashier.id}, Tel: {sample_cashier.phone})")
+
 
             # 9. Z-Reports tests
             # Cashier Z-Report

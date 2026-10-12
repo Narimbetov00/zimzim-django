@@ -117,6 +117,18 @@ class UserService(BaseService):
         """Retrieve all kitcheners/chefs via user/all endpoint."""
         return self.get_all_users(role="kitchener", **kwargs)
 
+    def get_all_cashiers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all cashiers with full permissions and roles via user/all endpoint."""
+        return self.get_all_users(role="cashier", **kwargs)
+
+    def get_all_waiters(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all waiters with full permissions and roles via user/all endpoint."""
+        return self.get_all_users(role="waiter", **kwargs)
+
+    def get_all_couriers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all couriers with full permissions and roles via user/all endpoint."""
+        return self.get_all_users(role="courier", **kwargs)
+
     def get_user_by_id(self, user_id: int, **kwargs: Any) -> Optional[User]:
         """Fetch a specific user by identifier."""
         data = self.transport.request(
@@ -238,6 +250,18 @@ class AsyncUserService(BaseAsyncService):
     async def get_kitcheners(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
         """Retrieve all kitcheners/chefs via user/all endpoint asynchronously."""
         return await self.get_all_users(role="kitchener", **kwargs)
+
+    async def get_all_cashiers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all cashiers with full permissions and roles via user/all endpoint asynchronously."""
+        return await self.get_all_users(role="cashier", **kwargs)
+
+    async def get_all_waiters(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all waiters with full permissions and roles via user/all endpoint asynchronously."""
+        return await self.get_all_users(role="waiter", **kwargs)
+
+    async def get_all_couriers(self, **kwargs: Any) -> Union[UserAllListResponse, Dict[str, Any]]:
+        """Retrieve all couriers with full permissions and roles via user/all endpoint asynchronously."""
+        return await self.get_all_users(role="courier", **kwargs)
 
     async def get_user_by_id(self, user_id: int, **kwargs: Any) -> Optional[User]:
         """Fetch a specific user by identifier asynchronously."""
