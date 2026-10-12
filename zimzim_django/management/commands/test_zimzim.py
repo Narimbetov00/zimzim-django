@@ -219,7 +219,28 @@ class Command(BaseCommand):
                         f"      1-taom: {sample_dish.name} (narxi: {sample_dish.price} so'm)"
                     )
 
-            self.stdout.write(self.style.SUCCESS("\n🎉 Barcha ZimZim API endpointlari (shu jumladan Buyurtmalar hisoboti, Z-Report, Joylar, Kategoriyalar, Xodimlar) 100% muvaffaqiyatli ishladi!"))
+            # 11. Orders on Table Report test
+            table_orders_res = client.reports.get_orders_on_table_report(
+                start_at=1791745200,
+                end_at=1791831599,
+                per_page=20,
+            )
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"✓ 11. Orders on Table Report responded! Retrieved: {len(table_orders_res.data)} table closure(s), total: {table_orders_res.total}"
+                )
+            )
+            if table_orders_res.data:
+                sample_t_order = table_orders_res.data[0]
+                tx_info = ""
+                if sample_t_order.transactions_on_table:
+                    first_tx = sample_t_order.transactions_on_table[0]
+                    tx_info = f" | To'lov: {first_tx.name} ({first_tx.numeric_sum:,.0f} so'm)"
+                self.stdout.write(
+                    f"      Joy: {sample_t_order.place} | Stol #{sample_t_order.number} | Summa: {sample_t_order.total_price_float:,.0f} so'm{tx_info}"
+                )
+
+            self.stdout.write(self.style.SUCCESS("\n🎉 Barcha ZimZim API endpointlari (shu jumladan Stollar bo'yicha hisobot, Buyurtmalar, Z-Report, Joylar, Kategoriyalar) 100% muvaffaqiyatli ishladi!"))
 
         except ZimZimError as exc:
             self.stdout.write(

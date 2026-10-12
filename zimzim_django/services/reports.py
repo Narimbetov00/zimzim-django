@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Union
 
-from zimzim_django.schemas.orders import OrdersReportResponse
+from zimzim_django.schemas.orders import OrdersOnTableReportResponse, OrdersReportResponse
 from zimzim_django.schemas.reports import (
     CourierDetailResponse,
     CourierReportResponse,
@@ -23,6 +23,7 @@ class ReportService(BaseService):
     WAITER_ENDPOINT = "api/v1/app/reports/waiter"
     Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
     ORDERS_ENDPOINT = "api/v1/app/reports/orders"
+    ORDERS_ON_TABLE_ENDPOINT = "api/v1/app/reports/orders-on-table"
 
     @staticmethod
     def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
@@ -345,6 +346,66 @@ class ReportService(BaseService):
             return OrdersReportResponse(data=data)
         return OrdersReportResponse()
 
+    def get_orders_on_table_report(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        per_page: int = 20,
+        page: int = 1,
+        sort: str = "-closed_date",
+        table_id: Optional[Union[int, str]] = None,
+        place_id: Optional[Union[int, str]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[OrdersOnTableReportResponse, Dict[str, Any]]:
+        """Retrieve paginated orders-on-table report (table closures and sales).
+
+        :param start_at: Start timestamp or date/datetime.
+        :param end_at: End timestamp or date/datetime.
+        :param per_page: Number of items per page (default: 20).
+        :param page: Page number (default: 1).
+        :param sort: Sorting order (default: '-closed_date').
+        :param table_id: Filter by table ID.
+        :param place_id: Filter by place/hall ID.
+        :param lang: Language code (_l parameter, default: 'en').
+        :param format_type: Response format (_f parameter, default: 'json').
+        :param extra_params: Additional custom query parameters.
+        :param raw: If True, returns raw dict/list response.
+        :return: OrdersOnTableReportResponse instance or raw dictionary.
+        """
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "per_page": per_page,
+            "page": page,
+            "sort": sort,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if table_id is not None:
+            params["table_id"] = table_id
+        if place_id is not None:
+            params["place_id"] = place_id
+        if extra_params:
+            params.update(extra_params)
+
+        data = self.transport.request(
+            method="GET",
+            path=self.ORDERS_ON_TABLE_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+        if isinstance(data, dict):
+            return OrdersOnTableReportResponse.model_validate(data)
+        elif isinstance(data, list):
+            return OrdersOnTableReportResponse(data=data)
+        return OrdersOnTableReportResponse()
+
 
 class AsyncReportService(BaseAsyncService):
     """Asynchronous reports service."""
@@ -353,6 +414,7 @@ class AsyncReportService(BaseAsyncService):
     WAITER_ENDPOINT = "api/v1/app/reports/waiter"
     Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
     ORDERS_ENDPOINT = "api/v1/app/reports/orders"
+    ORDERS_ON_TABLE_ENDPOINT = "api/v1/app/reports/orders-on-table"
 
     @staticmethod
     def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
@@ -674,4 +736,65 @@ class AsyncReportService(BaseAsyncService):
         elif isinstance(data, list):
             return OrdersReportResponse(data=data)
         return OrdersReportResponse()
+
+    async def get_orders_on_table_report(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        per_page: int = 20,
+        page: int = 1,
+        sort: str = "-closed_date",
+        table_id: Optional[Union[int, str]] = None,
+        place_id: Optional[Union[int, str]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[OrdersOnTableReportResponse, Dict[str, Any]]:
+        """Retrieve paginated orders-on-table report asynchronously.
+
+        :param start_at: Start timestamp or date/datetime.
+        :param end_at: End timestamp or date/datetime.
+        :param per_page: Number of items per page (default: 20).
+        :param page: Page number (default: 1).
+        :param sort: Sorting order (default: '-closed_date').
+        :param table_id: Filter by table ID.
+        :param place_id: Filter by place/hall ID.
+        :param lang: Language code (_l parameter, default: 'en').
+        :param format_type: Response format (_f parameter, default: 'json').
+        :param extra_params: Additional custom query parameters.
+        :param raw: If True, returns raw dict/list response.
+        :return: OrdersOnTableReportResponse instance or raw dictionary.
+        """
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "per_page": per_page,
+            "page": page,
+            "sort": sort,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if table_id is not None:
+            params["table_id"] = table_id
+        if place_id is not None:
+            params["place_id"] = place_id
+        if extra_params:
+            params.update(extra_params)
+
+        data = await self.transport.request(
+            method="GET",
+            path=self.ORDERS_ON_TABLE_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+        if isinstance(data, dict):
+            return OrdersOnTableReportResponse.model_validate(data)
+        elif isinstance(data, list):
+            return OrdersOnTableReportResponse(data=data)
+        return OrdersOnTableReportResponse()
+
 

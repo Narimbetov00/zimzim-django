@@ -306,3 +306,74 @@ class Order(BaseSchema):
 class OrdersReportResponse(PaginatedResponse[Order]):
     """Paginated response for orders report endpoint."""
     pass
+
+
+class TableTransaction(BaseSchema):
+    """Payment transaction details on a closed table."""
+
+    payment_type_id: Optional[int] = None
+    name: Optional[str] = None
+    sum: Optional[Union[float, int, str]] = None
+
+    @property
+    def numeric_sum(self) -> float:
+        """Parse sum as float safely."""
+        try:
+            return float(self.sum or 0)
+        except (ValueError, TypeError):
+            return 0.0
+
+
+class OrderOnTable(BaseSchema):
+    """Aggregated sales and closure record for a specific table."""
+
+    table_id: Optional[int] = None
+    organization_id: Optional[int] = None
+    number: Optional[Union[int, str]] = None
+    place: Optional[str] = None
+    closed_date: Optional[Union[int, str]] = None
+    price: Optional[Union[str, float, int]] = None
+    goods_price: Optional[Union[str, float, int]] = None
+    tip_price: Optional[Union[str, float, int]] = None
+    discount_price: Optional[Union[str, float, int]] = None
+    loyalty_discount_price: Optional[Union[str, float, int]] = None
+    place_price: Optional[Union[str, float, int]] = None
+    transactions_on_table: List[TableTransaction] = Field(default_factory=list)
+
+    @property
+    def total_price_float(self) -> float:
+        """Parse total price as float."""
+        try:
+            return float(self.price or 0)
+        except (ValueError, TypeError):
+            return 0.0
+
+    @property
+    def goods_price_float(self) -> float:
+        """Parse goods price as float."""
+        try:
+            return float(self.goods_price or 0)
+        except (ValueError, TypeError):
+            return 0.0
+
+    @property
+    def tip_price_float(self) -> float:
+        """Parse tip price as float."""
+        try:
+            return float(self.tip_price or 0)
+        except (ValueError, TypeError):
+            return 0.0
+
+    @property
+    def discount_price_float(self) -> float:
+        """Parse discount price as float."""
+        try:
+            return float(self.discount_price or 0)
+        except (ValueError, TypeError):
+            return 0.0
+
+
+class OrdersOnTableReportResponse(PaginatedResponse[OrderOnTable]):
+    """Paginated response for orders-on-table report endpoint."""
+    pass
+

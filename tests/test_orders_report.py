@@ -146,3 +146,109 @@ async def test_async_orders_report(mock_base_url):
     assert len(resp.data) == 1
     assert resp.data[0].id == 56761989
     assert orders_route.called
+
+
+MOCK_ORDERS_ON_TABLE_RESPONSE = {
+    "current_page": 1,
+    "data": [
+        {
+            "discount_price": "0",
+            "loyalty_discount_price": "0",
+            "tip_price": "9560",
+            "goods_price": "95600",
+            "place_price": "0.00",
+            "price": "105160",
+            "organization_id": 1936,
+            "closed_date": 1791795286,
+            "number": 4,
+            "place": "КАБИНА 20",
+            "table_id": 39852,
+            "transactions_on_table": [
+                {
+                    "payment_type_id": 10366,
+                    "name": "НАК",
+                    "sum": 105160,
+                }
+            ],
+        }
+    ],
+    "total": 1,
+    "per_page": 20,
+    "last_page": 1,
+}
+
+
+@respx.mock
+def test_sync_orders_on_table_report(mock_base_url):
+    respx.get(f"{mock_base_url}/api/v1/app/user/index").respond(
+        status_code=200,
+        json={"data": [{"id": 1, "name": "Admin"}]},
+    )
+
+    route = respx.get(f"{mock_base_url}/api/v1/app/reports/orders-on-table").respond(
+        status_code=200,
+        json=MOCK_ORDERS_ON_TABLE_RESPONSE,
+    )
+
+    client = ZimZimClient(base_url=mock_base_url, token="dummy_token")
+
+    resp = client.reports.get_orders_on_table_report(
+        start_at=1791745200,
+        end_at=1791831599,
+        per_page=20,
+        table_id=39852,
+    )
+
+    from zimzim_django.schemas.orders import OrdersOnTableReportResponse
+
+    assert isinstance(resp, OrdersOnTableReportResponse)
+    assert resp.total == 1
+    assert len(resp.data) == 1
+
+    item = resp.data[0]
+    assert item.table_id == 39852
+    assert item.number == 4
+    assert item.place == "КАБИНА 20"
+    assert item.total_price_float == 105160.0
+    assert item.goods_price_float == 95600.0
+    assert item.tip_price_float == 9560.0
+    assert len(item.transactions_on_table) == 1
+    tx = item.transactions_on_table[0]
+    assert tx.name == "НАК"
+    assert tx.numeric_sum == 105160.0
+
+    assert route.called
+    req = route.calls.last.request
+    assert "start_at=1791745200" in str(req.url)
+    assert "end_at=1791831599" in str(req.url)
+    assert "sort=-closed_date" in str(req.url)
+    assert "table_id=39852" in str(req.url)
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_async_orders_on_table_report(mock_base_url):
+    respx.get(f"{mock_base_url}/api/v1/app/user/index").respond(
+        status_code=200,
+        json={"data": [{"id": 1, "name": "Admin"}]},
+    )
+
+    route = respx.get(f"{mock_base_url}/api/v1/app/reports/orders-on-table").respond(
+        status_code=200,
+        json=MOCK_ORDERS_ON_TABLE_RESPONSE,
+    )
+
+    client = AsyncZimZimClient(base_url=mock_base_url, token="dummy_token")
+
+    resp = await client.reports.get_orders_on_table_report(
+        start_at=1791745200,
+        end_at=1791831599,
+    )
+
+    from zimzim_django.schemas.orders import OrdersOnTableReportResponse
+
+    assert isinstance(resp, OrdersOnTableReportResponse)
+    assert len(resp.data) == 1
+    assert resp.data[0].table_id == 39852
+    assert route.called
+

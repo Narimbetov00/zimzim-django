@@ -152,6 +152,7 @@ asyncio.run(run())
 
 ### 🧾 `client.reports`
 * `get_orders_report(start_at, end_at, include=..., per_page=20, page=1, sort="-id", status=None, order_type=None)` — buyurtmalar bo'yicha to'liq hisobot (`goods`, `table`, `dish`, `waiter`, `info`, `transactions` bilan).
+* `get_orders_on_table_report(start_at, end_at, per_page=20, page=1, sort="-closed_date", table_id=None, place_id=None)` — stollar bo'yicha yopilgan buyurtmalar va to'lov turlari hisoboti (`transactions_on_table` bilan).
 * `get_courier_report(start_at, end_at, raw=False)` — kuryerlar umumiy hisoboti.
 * `get_courier_detail(user_id, start_at, end_at, raw=False)` — kuryer bo'yicha detallashgan hisobot.
 * `get_waiter_report(start_at, end_at, raw=False)` — ofitsiantlar umumiy hisoboti.
@@ -163,7 +164,7 @@ asyncio.run(run())
 * `get_z_report_by_place(place_ids, start_at, end_at)` — zal/joy bo'yicha Z-Hisobot.
 * `get_z_report_by_menu(menu_ids, start_at, end_at)` — menyu toifasi bo'yicha Z-Hisobot.
 
-> **Eslatma:** `get_orders_report` orqali qaytgan har bir `Order` obyekti qulay xususiyatlarga ega: `order.total_price_float`, `order.goods_price_float`, `order.order_type_label` (Dine-in / Takeaway / Delivery), `order.goods[0].numeric_quantity` va hokazo. Z-Hisobot natijasi esa `ZReportResponse` obyekti bo'lib, `z_rep.save_html("kassir_z_report.html")` orqali saqlash yoki to'g'ridan-to'g'ri termal printerga yuborish mumkin!
+> **Eslatma:** `get_orders_report` va `get_orders_on_table_report` orqali qaytgan har bir obyekt qulay hisoblash xususiyatlariga ega: `order.total_price_float`, `order.goods_price_float`, `tx.numeric_sum` va hokazo. Z-Hisobot natijasi esa `ZReportResponse` obyekti bo'lib, `z_rep.save_html("kassir_z_report.html")` orqali saqlash yoki to'g'ridan-to'g'ri termal printerga yuborish mumkin!
 
 ### 📈 `client.dashboard`
 * `get_sales_by_day(start_at, end_at, raw=False)` — kunlar kesimida savdo dinamikasi (`doy`, `count`, `goods_count`, `sum`, `date`).
