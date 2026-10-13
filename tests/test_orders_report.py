@@ -5,7 +5,12 @@ import respx
 import httpx
 
 from zimzim_django.client import AsyncZimZimClient, ZimZimClient
-from zimzim_django.schemas.orders import Order, OrdersReportResponse
+from zimzim_django.schemas.orders import (
+    Order,
+    OrdersOnTableReportResponse,
+    OrdersReportResponse,
+    OrderType,
+)
 
 
 MOCK_ORDERS_RESPONSE = {
@@ -245,10 +250,47 @@ async def test_async_orders_on_table_report(mock_base_url):
         end_at=1791831599,
     )
 
-    from zimzim_django.schemas.orders import OrdersOnTableReportResponse
-
     assert isinstance(resp, OrdersOnTableReportResponse)
     assert len(resp.data) == 1
     assert resp.data[0].table_id == 39852
     assert route.called
+
+
+@respx.mock
+def test_order_type_enum_filter(mock_base_url):
+    respx.get(f"{mock_base_url}/api/v1/app/user/index").respond(
+        status_code=200,
+        json={"data": [{"id": 1, "name": "Admin"}]},
+    )
+    orders_route = respx.get(f"{mock_base_url}/api/v1/app/reports/orders").respond(
+        status_code=200,
+        json=MOCK_ORDERS_RESPONSE,
+    )
+
+    client = ZimZimClient(base_url=mock_base_url, token="dummy_token")
+
+    # Pass OrderType Enum directly
+    client.reports.get_orders_report(
+        start_at=1791745200,
+        end_at=1791831599,
+        order_type=OrderType.DELIVERY,
+    )
+    req = orders_route.calls.last.request
+    assert "filter%5Btype%5D=3" in str(req.url)
+
+    # Pass OrderType.DINE_IN
+    client.reports.get_orders_report(
+        start_at=1791745200,
+        end_at=1791831599,
+        order_type=OrderType.DINE_IN,
+    )
+    req = orders_route.calls.last.request
+    assert "filter%5Btype%5D=1" in str(req.url)
+
+    # Check Enum values
+    assert OrderType.values() == [1, 2, 3]
+    assert OrderType.DINE_IN == 1
+    assert OrderType.TAKEAWAY == 2
+    assert OrderType.DELIVERY == 3
+
 

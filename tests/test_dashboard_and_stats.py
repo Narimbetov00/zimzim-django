@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from zimzim_django import ZimZimClient
+from zimzim_django.schemas import StatisticsDetailKey
 
 
 @pytest.fixture
@@ -65,6 +66,8 @@ def test_dashboard_and_statistics_flow(
     sample_main_statistics_response,
     sample_sales_detail_response,
 ):
+    captured_keys = []
+
     def mock_handler(request: httpx.Request) -> httpx.Response:
         url_str = str(request.url)
         if "api/v1/app/auth/sign-in" in url_str:
@@ -75,7 +78,10 @@ def test_dashboard_and_statistics_flow(
         elif "api/v1/app/statistics/main" in url_str:
             return httpx.Response(200, json=sample_main_statistics_response)
         elif "api/v1/app/statistics/detail" in url_str:
-            return httpx.Response(200, json=sample_sales_detail_response)
+            captured_keys.append(request.url.params.get("key"))
+            if request.url.params.get("key") == "salesDetail":
+                return httpx.Response(200, json=sample_sales_detail_response)
+            return httpx.Response(200, json={"mock_data": True, "key": request.url.params.get("key")})
         return httpx.Response(404)
 
     mock_http_client = httpx.Client(transport=httpx.MockTransport(mock_handler))
@@ -103,3 +109,48 @@ def test_dashboard_and_statistics_flow(
         assert payments_resp.cash == "947899"
         assert payments_resp.click == "450460"
         assert payments_resp.uzum == "132900"
+
+        # 4. Detail statistics with StatisticsDetailKey Enum
+        orders_detail = client.statistics.get_detail_statistics(
+            start_at=1791763200,
+            end_at=1791849599,
+            key=StatisticsDetailKey.ORDERS,
+        )
+        assert orders_detail["key"] == "ordersDetail"
+
+        # 5. Detail statistics with custom future string key
+        custom_detail = client.statistics.get_detail_statistics(
+            start_at=1791763200,
+            end_at=1791849599,
+            key="customNewKey2026",
+        )
+        assert custom_detail["key"] == "customNewKey2026"
+
+        # 6. Shortcut methods
+        res_orders = client.statistics.get_orders_detail(start_at=1791763200, end_at=1791849599)
+        assert res_orders["key"] == "ordersDetail"
+
+        res_cashbox = client.statistics.get_cashboxes_detail(start_at=1791763200, end_at=1791849599)
+        assert res_cashbox["key"] == "cashboxesDetail"
+
+        res_in = client.statistics.get_input_transactions_detail(start_at=1791763200, end_at=1791849599)
+        assert res_in["key"] == "inputTransactionsDetail"
+
+        res_out = client.statistics.get_output_transactions_detail(start_at=1791763200, end_at=1791849599)
+        assert res_out["key"] == "outputTransactionsDetail"
+
+        res_bank = client.statistics.get_bank_history_detail(start_at=1791763200, end_at=1791849599)
+        assert res_bank["key"] == "bankHistoryDetail"
+
+        assert "salesDetail" in captured_keys
+        assert "ordersDetail" in captured_keys
+        assert "customNewKey2026" in captured_keys
+        assert "cashboxesDetail" in captured_keys
+
+
+def test_statistics_detail_key_enum_values():
+    assert "salesDetail" in StatisticsDetailKey.values()
+    assert "ordersDetail" in StatisticsDetailKey.values()
+    assert "cashboxesDetail" in StatisticsDetailKey.values()
+    assert StatisticsDetailKey.SALES == "salesDetail"
+    assert StatisticsDetailKey.ORDERS.value == "ordersDetail"

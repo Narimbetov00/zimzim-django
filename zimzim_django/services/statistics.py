@@ -8,6 +8,7 @@ from typing import Any, Dict, Optional, Union
 from zimzim_django.schemas.statistics import (
     MainStatisticsResponse,
     SalesDetailResponse,
+    StatisticsDetailKey,
 )
 from zimzim_django.services.base import BaseAsyncService, BaseService
 
@@ -53,17 +54,26 @@ class StatisticsService(BaseService):
         self,
         start_at: Union[int, float, datetime, date],
         end_at: Union[int, float, datetime, date],
-        key: str = "salesDetail",
+        key: Union[StatisticsDetailKey, str] = StatisticsDetailKey.SALES,
         lang: str = "en",
         format_type: str = "json",
     ) -> Dict[str, Any]:
-        """Retrieve granular statistics breakdown for a specific key (e.g. salesDetail)."""
+        """Retrieve granular statistics breakdown for a specific key.
+
+        :param start_at: Start timestamp or date/datetime.
+        :param end_at: End timestamp or date/datetime.
+        :param key: Registered StatisticsDetailKey enum or custom string key (e.g. 'salesDetail', 'cashboxesDetail').
+        :param lang: Language code (_l parameter, default: 'en').
+        :param format_type: Format type (_f parameter, default: 'json').
+        :return: Dictionary containing detail data.
+        """
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
+        key_str = key.value if hasattr(key, "value") else str(key)
         params: Dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
-            "key": key,
+            "key": key_str,
             "_l": lang,
             "_f": format_type,
         }
@@ -87,7 +97,7 @@ class StatisticsService(BaseService):
         raw_dict = self.get_detail_statistics(
             start_at=start_at,
             end_at=end_at,
-            key="salesDetail",
+            key=StatisticsDetailKey.SALES,
             lang=lang,
             format_type=format_type,
         )
@@ -98,6 +108,86 @@ class StatisticsService(BaseService):
         res = SalesDetailResponse.model_validate(raw_dict)
         res.raw_details = raw_dict
         return res
+
+    def get_orders_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve detailed orders breakdown (ordersDetail)."""
+        return self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.ORDERS,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    def get_cashboxes_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve cashboxes detail breakdown (cashboxesDetail)."""
+        return self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.CASHBOXES,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    def get_input_transactions_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve input transactions detail (inputTransactionsDetail)."""
+        return self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.INPUT_TRANSACTIONS,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    def get_output_transactions_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve output transactions detail (outputTransactionsDetail)."""
+        return self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.OUTPUT_TRANSACTIONS,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    def get_bank_history_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve bank transaction history detail (bankHistoryDetail)."""
+        return self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.BANK_HISTORY,
+            lang=lang,
+            format_type=format_type,
+        )
 
 
 class AsyncStatisticsService(BaseAsyncService):
@@ -141,17 +231,18 @@ class AsyncStatisticsService(BaseAsyncService):
         self,
         start_at: Union[int, float, datetime, date],
         end_at: Union[int, float, datetime, date],
-        key: str = "salesDetail",
+        key: Union[StatisticsDetailKey, str] = StatisticsDetailKey.SALES,
         lang: str = "en",
         format_type: str = "json",
     ) -> Dict[str, Any]:
         """Retrieve granular statistics breakdown asynchronously."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
+        key_str = key.value if hasattr(key, "value") else str(key)
         params: Dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
-            "key": key,
+            "key": key_str,
             "_l": lang,
             "_f": format_type,
         }
@@ -175,7 +266,7 @@ class AsyncStatisticsService(BaseAsyncService):
         raw_dict = await self.get_detail_statistics(
             start_at=start_at,
             end_at=end_at,
-            key="salesDetail",
+            key=StatisticsDetailKey.SALES,
             lang=lang,
             format_type=format_type,
         )
@@ -186,3 +277,83 @@ class AsyncStatisticsService(BaseAsyncService):
         res = SalesDetailResponse.model_validate(raw_dict)
         res.raw_details = raw_dict
         return res
+
+    async def get_orders_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve detailed orders breakdown asynchronously."""
+        return await self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.ORDERS,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    async def get_cashboxes_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve cashboxes detail breakdown asynchronously."""
+        return await self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.CASHBOXES,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    async def get_input_transactions_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve input transactions detail asynchronously."""
+        return await self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.INPUT_TRANSACTIONS,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    async def get_output_transactions_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve output transactions detail asynchronously."""
+        return await self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.OUTPUT_TRANSACTIONS,
+            lang=lang,
+            format_type=format_type,
+        )
+
+    async def get_bank_history_detail(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        lang: str = "en",
+        format_type: str = "json",
+    ) -> Dict[str, Any]:
+        """Shortcut to retrieve bank transaction history detail asynchronously."""
+        return await self.get_detail_statistics(
+            start_at=start_at,
+            end_at=end_at,
+            key=StatisticsDetailKey.BANK_HISTORY,
+            lang=lang,
+            format_type=format_type,
+        )

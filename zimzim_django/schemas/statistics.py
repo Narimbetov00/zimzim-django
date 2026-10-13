@@ -1,11 +1,33 @@
 """Statistics schemas for ZimZim API."""
 
-from __future__ import annotations
-
-from typing import Any, Dict, Optional
+from enum import Enum
+from typing import Any, Dict, List, Optional
 from pydantic import Field
 
 from zimzim_django.schemas.common import BaseSchema
+
+
+class StatisticsDetailKey(str, Enum):
+    """Registered granular detail keys for /api/v1/app/statistics/detail endpoint.
+
+    Can be passed directly into client.statistics.get_detail_statistics().
+    Custom/future string keys are also fully accepted for forward compatibility.
+    """
+
+    SALES = "salesDetail"
+    CASHBOXES = "cashboxesDetail"
+    ORDERS = "ordersDetail"
+    INPUT_TRANSACTIONS = "inputTransactionsDetail"
+    OUTPUT_TRANSACTIONS = "outputTransactionsDetail"
+    BANK_HISTORY = "bankHistoryDetail"
+    CASH_REGISTER = "cashRegisterDetail"
+    COMMON_TRANSACTIONS = "commonTransactionsDetail"
+    BANK = "bankDetail"
+
+    @classmethod
+    def values(cls) -> List[str]:
+        """Return list of all registered key strings."""
+        return [item.value for item in cls]
 
 
 class DebtorCreditorAmount(BaseSchema):

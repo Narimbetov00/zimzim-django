@@ -1,13 +1,30 @@
 """Order schemas for ZimZim orders report and order details."""
 
-from __future__ import annotations
-
+from enum import Enum
 from typing import Any, Dict, List, Optional, Union
 from pydantic import Field
 
 from zimzim_django.schemas.categories import Category
 from zimzim_django.schemas.common import BaseSchema, PaginatedResponse
 from zimzim_django.schemas.places import Place
+
+
+class OrderType(int, Enum):
+    """ZimZim order type classifications.
+
+    DINE_IN (1): Zalda o'tirish (stollar)
+    TAKEAWAY (2): Olib ketish (samovivoz)
+    DELIVERY (3): Yetkazib berish (dostavka)
+    """
+
+    DINE_IN = 1
+    TAKEAWAY = 2
+    DELIVERY = 3
+
+    @classmethod
+    def values(cls) -> List[int]:
+        """Return list of all registered integer type values."""
+        return [item.value for item in cls]
 
 
 class OrderUser(BaseSchema):

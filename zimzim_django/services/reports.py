@@ -5,7 +5,11 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Union
 
-from zimzim_django.schemas.orders import OrdersOnTableReportResponse, OrdersReportResponse
+from zimzim_django.schemas.orders import (
+    OrdersOnTableReportResponse,
+    OrdersReportResponse,
+    OrderType,
+)
 from zimzim_django.schemas.reports import (
     CourierDetailResponse,
     CourierReportResponse,
@@ -288,7 +292,7 @@ class ReportService(BaseService):
         page: int = 1,
         sort: str = "-id",
         status: Optional[Union[int, str]] = None,
-        order_type: Optional[Union[int, str]] = None,
+        order_type: Optional[Union[OrderType, int, str]] = None,
         user_id: Optional[Union[int, str]] = None,
         lang: str = "en",
         format_type: str = "json",
@@ -304,7 +308,7 @@ class ReportService(BaseService):
         :param page: Page number (default: 1).
         :param sort: Sorting order (default: '-id').
         :param status: Filter by order status.
-        :param order_type: Filter by order type (1=dine-in, 2=takeaway, 3=delivery).
+        :param order_type: Filter by order type (OrderType enum, or 1=dine-in, 2=takeaway, 3=delivery).
         :param user_id: Filter by waiter/user ID.
         :param lang: Language code (_l parameter, default: 'en').
         :param format_type: Response format (_f parameter, default: 'json').
@@ -331,7 +335,8 @@ class ReportService(BaseService):
         if status is not None:
             params["status"] = status
         if order_type is not None:
-            params["filter[type]"] = order_type
+            type_val = order_type.value if hasattr(order_type, "value") else order_type
+            params["filter[type]"] = type_val
         if user_id is not None:
             params["filter[user_id]"] = user_id
         if extra_params:
@@ -683,7 +688,7 @@ class AsyncReportService(BaseAsyncService):
         page: int = 1,
         sort: str = "-id",
         status: Optional[Union[int, str]] = None,
-        order_type: Optional[Union[int, str]] = None,
+        order_type: Optional[Union[OrderType, int, str]] = None,
         user_id: Optional[Union[int, str]] = None,
         lang: str = "en",
         format_type: str = "json",
@@ -699,7 +704,7 @@ class AsyncReportService(BaseAsyncService):
         :param page: Page number (default: 1).
         :param sort: Sorting order (default: '-id').
         :param status: Filter by order status.
-        :param order_type: Filter by order type (1=dine-in, 2=takeaway, 3=delivery).
+        :param order_type: Filter by order type (OrderType enum, or 1=dine-in, 2=takeaway, 3=delivery).
         :param user_id: Filter by waiter/user ID.
         :param lang: Language code (_l parameter, default: 'en').
         :param format_type: Response format (_f parameter, default: 'json').
@@ -726,7 +731,8 @@ class AsyncReportService(BaseAsyncService):
         if status is not None:
             params["status"] = status
         if order_type is not None:
-            params["filter[type]"] = order_type
+            type_val = order_type.value if hasattr(order_type, "value") else order_type
+            params["filter[type]"] = type_val
         if user_id is not None:
             params["filter[user_id]"] = user_id
         if extra_params:
