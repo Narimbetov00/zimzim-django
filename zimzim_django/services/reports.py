@@ -327,7 +327,7 @@ class ReportService(BaseService):
             if isinstance(include, list):
                 params["include"] = ",".join(include)
             else:
-                params["include"] = str(include)
+                params["include"] = include
         if status is not None:
             params["status"] = status
         if order_type is not None:
@@ -722,7 +722,7 @@ class AsyncReportService(BaseAsyncService):
             if isinstance(include, list):
                 params["include"] = ",".join(include)
             else:
-                params["include"] = str(include)
+                params["include"] = include
         if status is not None:
             params["status"] = status
         if order_type is not None:
