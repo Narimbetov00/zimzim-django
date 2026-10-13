@@ -312,10 +312,12 @@ class Order(BaseSchema):
     @property
     def order_type_label(self) -> str:
         """Human-readable order type."""
-        mapping = {
-            1: "Dine-in",
-            2: "Takeaway",
-            3: "Delivery",
+        if self.type is None:
+            return "Unknown"
+        mapping: Dict[int, str] = {
+            OrderType.DINE_IN.value: "Dine-in",
+            OrderType.TAKEAWAY.value: "Takeaway",
+            OrderType.DELIVERY.value: "Delivery",
         }
         return mapping.get(self.type, f"Type {self.type}")
 
