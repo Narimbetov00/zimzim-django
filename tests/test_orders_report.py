@@ -117,7 +117,7 @@ def test_sync_orders_report(mock_base_url, mock_credentials):
     req = orders_route.calls.last.request
     assert "start_at=1791745200" in str(req.url)
     assert "end_at=1791831599" in str(req.url)
-    assert "type=1" in str(req.url)
+    assert "filter%5Btype%5D=1" in str(req.url)
     assert "include=goods%2Cuser%2Ctable.place" in str(req.url)
 
 

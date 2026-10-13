@@ -151,7 +151,7 @@ asyncio.run(run())
 * `get_category_by_id(category_id)` — bitta toifa ma'lumotlari.
 
 ### 🧾 `client.reports`
-* `get_orders_report(start_at, end_at, include=..., per_page=20, page=1, sort="-id", status=None, order_type=None)` — buyurtmalar bo'yicha to'liq hisobot (`goods`, `table`, `dish`, `waiter`, `info`, `transactions` bilan).
+* `get_orders_report(start_at, end_at, include=..., per_page=20, page=1, sort="-id", status=None, order_type=None, user_id=None)` — buyurtmalar bo'yicha to'liq hisobot (`order_type`: 1=Dine-in, 2=Takeaway, 3=Delivery; `user_id`: ofitsiant filtri; `goods`, `table`, `dish`, `waiter`, `info`, `transactions` bilan).
 * `get_orders_on_table_report(start_at, end_at, per_page=20, page=1, sort="-closed_date", table_id=None, place_id=None)` — stollar bo'yicha yopilgan buyurtmalar va to'lov turlari hisoboti (`transactions_on_table` bilan).
 * `get_courier_report(start_at, end_at, raw=False)` — kuryerlar umumiy hisoboti.
 * `get_courier_detail(user_id, start_at, end_at, raw=False)` — kuryer bo'yicha detallashgan hisobot.
