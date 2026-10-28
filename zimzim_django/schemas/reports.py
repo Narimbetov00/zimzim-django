@@ -161,9 +161,6 @@ class DishesReportResponse(BaseSchema):
     def __len__(self) -> int:
         return len(self.items)
 
-    def __iter__(self):
-        return iter(self.items)
-
     def __getitem__(self, index: int) -> DishesReportItem:
         return self.items[index]
 

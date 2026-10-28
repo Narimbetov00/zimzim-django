@@ -6,7 +6,6 @@ from typing import Any, Optional
 
 import httpx
 
-from zimzim_django.conf import settings
 from zimzim_django.services.auth import AsyncAuthService, AuthService
 from zimzim_django.services.categories import AsyncCategoryService, CategoryService
 from zimzim_django.services.dashboard import AsyncDashboardService, DashboardService

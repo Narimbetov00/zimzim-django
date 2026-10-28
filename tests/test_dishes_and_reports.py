@@ -1,8 +1,8 @@
 """Unit tests for dishes catalog service and dishes sales report."""
 
+import httpx
 import pytest
 import respx
-import httpx
 
 from zimzim_django.client import AsyncZimZimClient, ZimZimClient
 from zimzim_django.schemas.dishes import Dish, DishListResponse
@@ -276,10 +276,13 @@ async def test_async_dishes_and_report(mock_base_url):
 
     # Async get dishes
     dishes_resp = await client.dishes.get_dishes(category_id=25527)
+    assert isinstance(dishes_resp, DishListResponse)
     assert len(dishes_resp.data) == 1
     assert dishes_resp.data[0].id == 315679
 
     # Async get dishes report
     report_resp = await client.reports.get_dishes_report(start_at=1793127600, end_at=1793213999)
+    assert isinstance(report_resp, DishesReportResponse)
     assert len(report_resp.items) == 2
+    assert isinstance(report_resp.items[0], DishesReportItem)
     assert report_resp.total_sum == 159200.0
