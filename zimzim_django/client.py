@@ -12,6 +12,7 @@ from zimzim_django.services.categories import AsyncCategoryService, CategoryServ
 from zimzim_django.services.dashboard import AsyncDashboardService, DashboardService
 from zimzim_django.services.dishes import AsyncDishService, DishService
 from zimzim_django.services.places import AsyncPlaceService, PlaceService
+from zimzim_django.services.products import AsyncProductService, ProductService
 from zimzim_django.services.reports import AsyncReportService, ReportService
 from zimzim_django.services.statistics import AsyncStatisticsService, StatisticsService
 from zimzim_django.services.users import AsyncUserService, UserService
@@ -37,6 +38,8 @@ class ZimZimClient:
         kitcheners = client.users.get_kitcheners()
         places = client.places.get_places()
         categories = client.categories.get_categories(category_type=5)
+        dishes = client.dishes.get_dishes()
+        products = client.products.get_products(product_type=4)
         z_report = client.reports.get_z_report_by_cashier(cashier_ids=42129, start_at=..., end_at=...)
         sales = client.dashboard.get_sales_by_day(start_at=..., end_at=...)
         stats = client.statistics.get_main_statistics(start_at=..., end_at=...)
@@ -69,6 +72,7 @@ class ZimZimClient:
         self.places = PlaceService(self.transport)
         self.categories = CategoryService(self.transport)
         self.dishes = DishService(self.transport)
+        self.products = ProductService(self.transport)
         self.reports = ReportService(self.transport)
         self.dashboard = DashboardService(self.transport)
         self.statistics = StatisticsService(self.transport)
@@ -111,6 +115,8 @@ class AsyncZimZimClient:
             kitcheners = await client.users.get_kitcheners()
             places = await client.places.get_places()
             categories = await client.categories.get_categories()
+            dishes = await client.dishes.get_dishes()
+            products = await client.products.get_products()
             z_report = await client.reports.get_z_report_by_cashier(cashier_ids=42129, start_at=..., end_at=...)
             reports = await client.reports.get_courier_report(start_at=..., end_at=...)
             stats = await client.statistics.get_main_statistics(start_at=..., end_at=...)
@@ -142,6 +148,7 @@ class AsyncZimZimClient:
         self.places = AsyncPlaceService(self.transport)
         self.categories = AsyncCategoryService(self.transport)
         self.dishes = AsyncDishService(self.transport)
+        self.products = AsyncProductService(self.transport)
         self.reports = AsyncReportService(self.transport)
         self.dashboard = AsyncDashboardService(self.transport)
         self.statistics = AsyncStatisticsService(self.transport)

@@ -155,6 +155,13 @@ asyncio.run(run())
 * `get_dish(dish_id)` — ID bo'yicha bitta taomning to'liq ma'lumotlari (`api/v1/app/dishes/{id}`).
 * `get_all_dishes(category_id=None, status=None, sort="name")` — menyudagi barcha sahifalardagi taomlarni avtomatik yig'ib bitta ro'yxatda qaytarish.
 
+### 📦 `client.products`
+* `get_products(page=1, per_page=15, sort="sort", product_type=None, status=None, storage_category_id=None, search=None, with_cost_price=True)` — mahsulotlar, yarim tayyor mahsulotlar (polufabrikatlar) va xom-ashyo katalogi (retseptura/tex-karta `recipes`, tannarx `costPrice`, o'lchov birligi `unit`, ombor toifasi `storageCategory` va ishlatilishi `uses` bilan).
+* `get_product(product_id, with_cost_price=True)` — ID bo'yicha bitta mahsulot va uning to'liq retsepti/tex-kartasi (`api/v1/app/products/{id}`).
+* `get_semi_finished_products(status=1)` — yarim tayyor mahsulotlar (Polufabrikat / П/Ф, `type=4`) ro'yxatini olish uchun qulay shortcut.
+* `get_raw_materials(status=1)` — xom-ashyo va ingredientlar (`type=2`) ro'yxatini olish uchun qulay shortcut.
+* `get_all_products(product_type=4)` — barcha sahifalardagi mahsulotlarni avtomatik sahifalab (auto-pagination) bitta ro'yxatda qaytarish.
+
 ### 🧾 `client.reports`
 * `get_dishes_report(start_at, end_at, category=None, status=None)` — taomlar sotuv hisoboti (`items`, `total_sum`, `total_quantity`, `total_profit`, `by_category()`, `top_selling()`).
 * `get_orders_report(start_at, end_at, include=..., per_page=20, page=1, sort="-id", status=None, order_type=None, user_id=None)` — buyurtmalar bo'yicha to'liq hisobot (`order_type`: 1=Dine-in, 2=Takeaway, 3=Delivery; `user_id`: ofitsiant filtri; `goods`, `table`, `dish`, `waiter`, `info`, `transactions` bilan).
