@@ -10,6 +10,7 @@ from zimzim_django.conf import settings
 from zimzim_django.services.auth import AsyncAuthService, AuthService
 from zimzim_django.services.categories import AsyncCategoryService, CategoryService
 from zimzim_django.services.dashboard import AsyncDashboardService, DashboardService
+from zimzim_django.services.dishes import AsyncDishService, DishService
 from zimzim_django.services.places import AsyncPlaceService, PlaceService
 from zimzim_django.services.reports import AsyncReportService, ReportService
 from zimzim_django.services.statistics import AsyncStatisticsService, StatisticsService
@@ -67,6 +68,7 @@ class ZimZimClient:
         self.users = UserService(self.transport)
         self.places = PlaceService(self.transport)
         self.categories = CategoryService(self.transport)
+        self.dishes = DishService(self.transport)
         self.reports = ReportService(self.transport)
         self.dashboard = DashboardService(self.transport)
         self.statistics = StatisticsService(self.transport)
@@ -130,6 +132,7 @@ class AsyncZimZimClient:
         self.users = AsyncUserService(self.transport)
         self.places = AsyncPlaceService(self.transport)
         self.categories = AsyncCategoryService(self.transport)
+        self.dishes = AsyncDishService(self.transport)
         self.reports = AsyncReportService(self.transport)
         self.dashboard = AsyncDashboardService(self.transport)
         self.statistics = AsyncStatisticsService(self.transport)

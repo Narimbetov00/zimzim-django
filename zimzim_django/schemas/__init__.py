@@ -19,6 +19,12 @@ from zimzim_django.schemas.dashboard import (
     DailySaleItem,
     SalesByDayResponse,
 )
+from zimzim_django.schemas.dishes import (
+    Dish,
+    DishKitchener,
+    DishListResponse,
+    DishPrinter,
+)
 from zimzim_django.schemas.orders import (
     Order,
     OrderDeliveryInfo,
@@ -43,6 +49,8 @@ from zimzim_django.schemas.reports import (
     CourierDetailResponse,
     CourierReportResponse,
     CourierSummary,
+    DishesReportItem,
+    DishesReportResponse,
     WaiterDetailResponse,
     WaiterReportResponse,
     WaiterSummary,
@@ -81,6 +89,12 @@ __all__ = [
     "DailySaleItem",
     "DebtorCreditor",
     "DebtorCreditorAmount",
+    "Dish",
+    "DishKitchener",
+    "DishListResponse",
+    "DishPrinter",
+    "DishesReportItem",
+    "DishesReportResponse",
     "MainStatisticsResponse",
     "Order",
     "OrderDeliveryInfo",

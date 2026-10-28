@@ -17,6 +17,7 @@ class CategoryService(BaseService):
         self,
         category_type: Optional[int] = None,
         parent_id: Optional[int] = None,
+        status: Optional[Union[int, str]] = None,
         sort: str = "name",
         page: int = 1,
         per_page: int = 15,
@@ -37,6 +38,8 @@ class CategoryService(BaseService):
             params["filter[type]"] = category_type
         if parent_id is not None:
             params["filter[parent_id]"] = parent_id
+        if status is not None:
+            params["filter[status]"] = status
         if extra_filters:
             params.update(extra_filters)
 
@@ -85,6 +88,7 @@ class AsyncCategoryService(BaseAsyncService):
         self,
         category_type: Optional[int] = None,
         parent_id: Optional[int] = None,
+        status: Optional[Union[int, str]] = None,
         sort: str = "name",
         page: int = 1,
         per_page: int = 15,
@@ -105,6 +109,8 @@ class AsyncCategoryService(BaseAsyncService):
             params["filter[type]"] = category_type
         if parent_id is not None:
             params["filter[parent_id]"] = parent_id
+        if status is not None:
+            params["filter[status]"] = status
         if extra_filters:
             params.update(extra_filters)
 

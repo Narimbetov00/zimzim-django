@@ -13,6 +13,8 @@ from zimzim_django.schemas.orders import (
 from zimzim_django.schemas.reports import (
     CourierDetailResponse,
     CourierReportResponse,
+    DishesReportItem,
+    DishesReportResponse,
     WaiterDetailResponse,
     WaiterReportResponse,
     ZReportResponse,
@@ -28,6 +30,7 @@ class ReportService(BaseService):
     Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
     ORDERS_ENDPOINT = "api/v1/app/reports/orders"
     ORDERS_ON_TABLE_ENDPOINT = "api/v1/app/reports/orders-on-table"
+    DISHES_REPORT_ENDPOINT = "api/v1/app/reports/dishes"
 
     @staticmethod
     def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
@@ -415,6 +418,72 @@ class ReportService(BaseService):
             return OrdersOnTableReportResponse(data=data)
         return OrdersOnTableReportResponse()
 
+    def get_dishes_report(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        category: Optional[str] = None,
+        status: Optional[Union[int, str]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[DishesReportResponse, List[Dict[str, Any]]]:
+        """Retrieve aggregated dishes sales report for a specified date range.
+
+        :param start_at: Start timestamp or date/datetime.
+        :param end_at: End timestamp or date/datetime.
+        :param category: Optional filter by category name (client-side substring match).
+        :param status: Optional filter by dish status (e.g. 1, 20).
+        :param lang: Language code (_l parameter, default: 'en').
+        :param format_type: Response format (_f parameter, default: 'json').
+        :param extra_params: Additional query parameters.
+        :param raw: If True, returns raw list/dict response.
+        :return: DishesReportResponse instance containing items and summary totals.
+        """
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if extra_params:
+            params.update(extra_params)
+
+        data = self.transport.request(
+            method="GET",
+            path=self.DISHES_REPORT_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+
+        items_list: List[DishesReportItem] = []
+        if isinstance(data, list):
+            for raw_item in data:
+                if isinstance(raw_item, dict):
+                    if category and raw_item.get("category"):
+                        if category.strip().lower() not in str(raw_item.get("category", "")).lower():
+                            continue
+                    if status is not None and raw_item.get("status") is not None:
+                        if str(raw_item.get("status")) != str(status):
+                            continue
+                    items_list.append(DishesReportItem.model_validate(raw_item))
+        elif isinstance(data, dict):
+            inner_data = data.get("data", [])
+            if isinstance(inner_data, list):
+                for raw_item in inner_data:
+                    if isinstance(raw_item, dict):
+                        items_list.append(DishesReportItem.model_validate(raw_item))
+
+        return DishesReportResponse(
+            items=items_list,
+            start_at=start_ts,
+            end_at=end_ts,
+        )
+
 
 class AsyncReportService(BaseAsyncService):
     """Asynchronous reports service."""
@@ -424,6 +493,7 @@ class AsyncReportService(BaseAsyncService):
     Z_REPORT_ENDPOINT = "api/v1/app/reports/z-report"
     ORDERS_ENDPOINT = "api/v1/app/reports/orders"
     ORDERS_ON_TABLE_ENDPOINT = "api/v1/app/reports/orders-on-table"
+    DISHES_REPORT_ENDPOINT = "api/v1/app/reports/dishes"
 
     @staticmethod
     def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
@@ -810,5 +880,71 @@ class AsyncReportService(BaseAsyncService):
         elif isinstance(data, list):
             return OrdersOnTableReportResponse(data=data)
         return OrdersOnTableReportResponse()
+
+    async def get_dishes_report(
+        self,
+        start_at: Union[int, float, datetime, date],
+        end_at: Union[int, float, datetime, date],
+        category: Optional[str] = None,
+        status: Optional[Union[int, str]] = None,
+        lang: str = "en",
+        format_type: str = "json",
+        extra_params: Optional[Dict[str, Any]] = None,
+        raw: bool = False,
+    ) -> Union[DishesReportResponse, List[Dict[str, Any]]]:
+        """Retrieve aggregated dishes sales report asynchronously.
+
+        :param start_at: Start timestamp or date/datetime.
+        :param end_at: End timestamp or date/datetime.
+        :param category: Optional filter by category name.
+        :param status: Optional filter by dish status.
+        :param lang: Language code (_l parameter, default: 'en').
+        :param format_type: Response format (_f parameter, default: 'json').
+        :param extra_params: Additional query parameters.
+        :param raw: If True, returns raw list/dict response.
+        :return: DishesReportResponse instance containing items and summary totals.
+        """
+        start_ts = self.to_timestamp(start_at)
+        end_ts = self.to_timestamp(end_at)
+        params: Dict[str, Any] = {
+            "start_at": start_ts,
+            "end_at": end_ts,
+            "_l": lang,
+            "_f": format_type,
+        }
+        if extra_params:
+            params.update(extra_params)
+
+        data = await self.transport.request(
+            method="GET",
+            path=self.DISHES_REPORT_ENDPOINT,
+            params=params,
+        )
+        if raw:
+            return data
+
+        items_list: List[DishesReportItem] = []
+        if isinstance(data, list):
+            for raw_item in data:
+                if isinstance(raw_item, dict):
+                    if category and raw_item.get("category"):
+                        if category.strip().lower() not in str(raw_item.get("category", "")).lower():
+                            continue
+                    if status is not None and raw_item.get("status") is not None:
+                        if str(raw_item.get("status")) != str(status):
+                            continue
+                    items_list.append(DishesReportItem.model_validate(raw_item))
+        elif isinstance(data, dict):
+            inner_data = data.get("data", [])
+            if isinstance(inner_data, list):
+                for raw_item in inner_data:
+                    if isinstance(raw_item, dict):
+                        items_list.append(DishesReportItem.model_validate(raw_item))
+
+        return DishesReportResponse(
+            items=items_list,
+            start_at=start_ts,
+            end_at=end_ts,
+        )
 
 

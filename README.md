@@ -150,7 +150,13 @@ asyncio.run(run())
 * `get_menu_categories(...)` — asosiy taomlar menyusi toifalari (`type=5`).
 * `get_category_by_id(category_id)` — bitta toifa ma'lumotlari.
 
+### 🍲 `client.dishes`
+* `get_dishes(page=1, per_page=15, sort="name", category_id=None, status=None, dish_type=None, search=None)` — taomlar katalogi ro'yxati (kategoriya, aktivlik, printer va oshpaz ma'lumotlari bilan).
+* `get_dish(dish_id)` — ID bo'yicha bitta taomning to'liq ma'lumotlari (`api/v1/app/dishes/{id}`).
+* `get_all_dishes(category_id=None, status=None, sort="name")` — menyudagi barcha sahifalardagi taomlarni avtomatik yig'ib bitta ro'yxatda qaytarish.
+
 ### 🧾 `client.reports`
+* `get_dishes_report(start_at, end_at, category=None, status=None)` — taomlar sotuv hisoboti (`items`, `total_sum`, `total_quantity`, `total_profit`, `by_category()`, `top_selling()`).
 * `get_orders_report(start_at, end_at, include=..., per_page=20, page=1, sort="-id", status=None, order_type=None, user_id=None)` — buyurtmalar bo'yicha to'liq hisobot (`order_type`: 1=Dine-in, 2=Takeaway, 3=Delivery; `user_id`: ofitsiant filtri; `goods`, `table`, `dish`, `waiter`, `info`, `transactions` bilan).
 * `get_orders_on_table_report(start_at, end_at, per_page=20, page=1, sort="-closed_date", table_id=None, place_id=None)` — stollar bo'yicha yopilgan buyurtmalar va to'lov turlari hisoboti (`transactions_on_table` bilan).
 * `get_courier_report(start_at, end_at, raw=False)` — kuryerlar umumiy hisoboti.
@@ -164,7 +170,7 @@ asyncio.run(run())
 * `get_z_report_by_place(place_ids, start_at, end_at)` — zal/joy bo'yicha Z-Hisobot.
 * `get_z_report_by_menu(menu_ids, start_at, end_at)` — menyu toifasi bo'yicha Z-Hisobot.
 
-> **Eslatma:** `get_orders_report` va `get_orders_on_table_report` orqali qaytgan har bir obyekt qulay hisoblash xususiyatlariga ega: `order.total_price_float`, `order.goods_price_float`, `tx.numeric_sum` va hokazo. Z-Hisobot natijasi esa `ZReportResponse` obyekti bo'lib, `z_rep.save_html("kassir_z_report.html")` orqali saqlash yoki to'g'ridan-to'g'ri termal printerga yuborish mumkin!
+> **Eslatma:** `get_dishes_report` natijasi `DishesReportResponse` obyekti bo'lib, `report.total_sum`, `report.total_profit`, `report.top_selling(10)` va `report.by_category("shashlik")` kabi kuchli tahliliy imkoniyatlarga ega!
 
 ### 📈 `client.dashboard`
 * `get_sales_by_day(start_at, end_at, raw=False)` — kunlar kesimida savdo dinamikasi (`doy`, `count`, `goods_count`, `sum`, `date`).
