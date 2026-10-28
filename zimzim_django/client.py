@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import types
-from typing import Any, Self
+from typing import Self
 
 import httpx
 

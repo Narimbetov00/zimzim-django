@@ -13,6 +13,7 @@ from zimzim_django.schemas.products import (
     ProductType,
 )
 
+
 MOCK_PRODUCT_ITEM = {
     "id": 226189,
     "organization_id": 1936,
