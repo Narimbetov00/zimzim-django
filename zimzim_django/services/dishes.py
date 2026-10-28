@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 from zimzim_django.schemas.dishes import Dish, DishListResponse
 from zimzim_django.services.base import BaseAsyncService, BaseService
@@ -18,15 +18,15 @@ class DishService(BaseService):
         page: int = 1,
         per_page: int = 15,
         sort: str = "name",
-        category_id: Optional[Union[int, str]] = None,
-        status: Optional[Union[int, str]] = None,
-        dish_type: Optional[Union[int, str]] = None,
-        search: Optional[str] = None,
-        extra_filters: Optional[Dict[str, Any]] = None,
+        category_id: int | str | None = None,
+        status: int | str | None = None,
+        dish_type: int | str | None = None,
+        search: str | None = None,
+        extra_filters: dict[str, Any] | None = None,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[DishListResponse, Dict[str, Any]]:
+    ) -> DishListResponse | dict[str, Any]:
         """Retrieve paginated list of dishes from the menu catalog with rich filtering.
 
         :param page: Page number (default: 1).
@@ -42,7 +42,7 @@ class DishService(BaseService):
         :param raw: If True, returns raw response dict.
         :return: DishListResponse instance or raw dict.
         """
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "page": page,
             "per_page": per_page,
             "sort": sort,
@@ -80,7 +80,7 @@ class DishService(BaseService):
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[Dish, Dict[str, Any]]:
+    ) -> Dish | dict[str, Any]:
         """Retrieve details of a single dish by its unique ID.
 
         :param dish_id: Unique dish ID.
@@ -102,19 +102,19 @@ class DishService(BaseService):
 
     def get_all_dishes(
         self,
-        category_id: Optional[Union[int, str]] = None,
-        status: Optional[Union[int, str]] = None,
-        dish_type: Optional[Union[int, str]] = None,
+        category_id: int | str | None = None,
+        status: int | str | None = None,
+        dish_type: int | str | None = None,
         sort: str = "name",
         per_page: int = 50,
         max_pages: int = 100,
         **kwargs: Any,
-    ) -> List[Dish]:
+    ) -> list[Dish]:
         """Automatically fetch and aggregate all dishes across multiple pages.
 
         Ideal for full menu synchronization and catalog caching.
         """
-        all_items: List[Dish] = []
+        all_items: list[Dish] = []
         current_page = 1
 
         while current_page <= max_pages:
@@ -150,17 +150,17 @@ class AsyncDishService(BaseAsyncService):
         page: int = 1,
         per_page: int = 15,
         sort: str = "name",
-        category_id: Optional[Union[int, str]] = None,
-        status: Optional[Union[int, str]] = None,
-        dish_type: Optional[Union[int, str]] = None,
-        search: Optional[str] = None,
-        extra_filters: Optional[Dict[str, Any]] = None,
+        category_id: int | str | None = None,
+        status: int | str | None = None,
+        dish_type: int | str | None = None,
+        search: str | None = None,
+        extra_filters: dict[str, Any] | None = None,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[DishListResponse, Dict[str, Any]]:
+    ) -> DishListResponse | dict[str, Any]:
         """Retrieve paginated list of dishes asynchronously."""
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "page": page,
             "per_page": per_page,
             "sort": sort,
@@ -198,7 +198,7 @@ class AsyncDishService(BaseAsyncService):
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[Dish, Dict[str, Any]]:
+    ) -> Dish | dict[str, Any]:
         """Retrieve details of a single dish asynchronously."""
         data = await self.transport.request(
             method="GET",
@@ -213,16 +213,16 @@ class AsyncDishService(BaseAsyncService):
 
     async def get_all_dishes(
         self,
-        category_id: Optional[Union[int, str]] = None,
-        status: Optional[Union[int, str]] = None,
-        dish_type: Optional[Union[int, str]] = None,
+        category_id: int | str | None = None,
+        status: int | str | None = None,
+        dish_type: int | str | None = None,
         sort: str = "name",
         per_page: int = 50,
         max_pages: int = 100,
         **kwargs: Any,
-    ) -> List[Dish]:
+    ) -> list[Dish]:
         """Automatically fetch and aggregate all dishes asynchronously across pages."""
-        all_items: List[Dish] = []
+        all_items: list[Dish] = []
         current_page = 1
 
         while current_page <= max_pages:

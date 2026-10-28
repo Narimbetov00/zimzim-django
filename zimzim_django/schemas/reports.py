@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
+
 from pydantic import Field
 
 from zimzim_django.schemas.common import BaseSchema
@@ -11,64 +12,64 @@ from zimzim_django.schemas.common import BaseSchema
 class CourierSummary(BaseSchema):
     """Aggregated courier performance record."""
 
-    user_id: Optional[int] = None
-    user_name: Optional[str] = None
-    orders_count: Optional[int] = None
-    total_amount: Optional[float] = None
-    delivered_count: Optional[int] = None
-    canceled_count: Optional[int] = None
-    delivery_fee: Optional[float] = None
+    user_id: int | None = None
+    user_name: str | None = None
+    orders_count: int | None = None
+    total_amount: float | None = None
+    delivered_count: int | None = None
+    canceled_count: int | None = None
+    delivery_fee: float | None = None
 
 
 class CourierReportResponse(BaseSchema):
     """Response structure for general courier report."""
 
-    data: List[Dict[str, Any]] = Field(default_factory=list)
-    total: Optional[Dict[str, Any]] = None
-    start_at: Optional[int] = None
-    end_at: Optional[int] = None
+    data: list[dict[str, Any]] = Field(default_factory=list)
+    total: dict[str, Any] | None = None
+    start_at: int | None = None
+    end_at: int | None = None
 
 
 class CourierDetailResponse(BaseSchema):
     """Detailed breakdown for a specific courier."""
 
-    user_id: Optional[int] = None
-    user_name: Optional[str] = None
-    orders: List[Dict[str, Any]] = Field(default_factory=list)
-    summary: Optional[Dict[str, Any]] = None
-    start_at: Optional[int] = None
-    end_at: Optional[int] = None
+    user_id: int | None = None
+    user_name: str | None = None
+    orders: list[dict[str, Any]] = Field(default_factory=list)
+    summary: dict[str, Any] | None = None
+    start_at: int | None = None
+    end_at: int | None = None
 
 
 class WaiterSummary(BaseSchema):
     """Aggregated waiter performance record."""
 
-    user_id: Optional[int] = None
-    user_name: Optional[str] = None
-    orders_count: Optional[int] = None
-    total_amount: Optional[float] = None
-    service_amount: Optional[float] = None
-    discount_amount: Optional[float] = None
+    user_id: int | None = None
+    user_name: str | None = None
+    orders_count: int | None = None
+    total_amount: float | None = None
+    service_amount: float | None = None
+    discount_amount: float | None = None
 
 
 class WaiterReportResponse(BaseSchema):
     """Response structure for general waiter report."""
 
-    data: List[Dict[str, Any]] = Field(default_factory=list)
-    total: Optional[Dict[str, Any]] = None
-    start_at: Optional[int] = None
-    end_at: Optional[int] = None
+    data: list[dict[str, Any]] = Field(default_factory=list)
+    total: dict[str, Any] | None = None
+    start_at: int | None = None
+    end_at: int | None = None
 
 
 class WaiterDetailResponse(BaseSchema):
     """Detailed breakdown for a specific waiter."""
 
-    user_id: Optional[int] = None
-    user_name: Optional[str] = None
-    orders: List[Dict[str, Any]] = Field(default_factory=list)
-    summary: Optional[Dict[str, Any]] = None
-    start_at: Optional[int] = None
-    end_at: Optional[int] = None
+    user_id: int | None = None
+    user_name: str | None = None
+    orders: list[dict[str, Any]] = Field(default_factory=list)
+    summary: dict[str, Any] | None = None
+    start_at: int | None = None
+    end_at: int | None = None
 
 
 class ZReportResponse(BaseSchema):
@@ -76,9 +77,9 @@ class ZReportResponse(BaseSchema):
 
     html: str
     by: str
-    start_at: Optional[int] = None
-    end_at: Optional[int] = None
-    target_ids: Optional[Union[int, str, List[Union[int, str]]]] = None
+    start_at: int | None = None
+    end_at: int | None = None
+    target_ids: int | str | list[int | str] | None = None
 
     def __str__(self) -> str:
         return self.html
@@ -93,18 +94,18 @@ class DishesReportItem(BaseSchema):
     """Single dish sales summary within dishes report."""
 
     product_id: int
-    name: Optional[str] = None
-    category: Optional[str] = None
-    unit: Optional[str] = None
-    quantity: Optional[Union[str, float, int]] = 0
-    price: Optional[Union[str, float, int]] = 0
-    sum: Optional[Union[float, int, str]] = 0
-    coming_price: Optional[Union[str, float, int]] = 0
-    status: Optional[int] = None
-    is_set: Optional[Union[int, bool]] = None
-    is_set_child: Optional[Union[int, bool]] = None
-    set_product_id: Optional[int] = None
-    set_product: Optional[Any] = None
+    name: str | None = None
+    category: str | None = None
+    unit: str | None = None
+    quantity: str | float | int | None = 0
+    price: str | float | int | None = 0
+    sum: float | int | str | None = 0
+    coming_price: str | float | int | None = 0
+    status: int | None = None
+    is_set: int | bool | None = None
+    is_set_child: int | bool | None = None
+    set_product_id: int | None = None
+    set_product: Any | None = None
 
     @property
     def numeric_quantity(self) -> float:
@@ -154,9 +155,9 @@ class DishesReportItem(BaseSchema):
 class DishesReportResponse(BaseSchema):
     """Aggregated dishes sales report response with analytical helpers."""
 
-    items: List[DishesReportItem] = Field(default_factory=list)
-    start_at: Optional[int] = None
-    end_at: Optional[int] = None
+    items: list[DishesReportItem] = Field(default_factory=list)
+    start_at: int | None = None
+    end_at: int | None = None
 
     def __len__(self) -> int:
         return len(self.items)
@@ -180,7 +181,7 @@ class DishesReportResponse(BaseSchema):
         return sum(item.profit for item in self.items)
 
     @property
-    def categories(self) -> List[str]:
+    def categories(self) -> list[str]:
         """Return unique category names in the report."""
         seen = set()
         result = []
@@ -191,7 +192,7 @@ class DishesReportResponse(BaseSchema):
                 result.append(cat)
         return result
 
-    def by_category(self, category_name: str) -> List[DishesReportItem]:
+    def by_category(self, category_name: str) -> list[DishesReportItem]:
         """Filter dishes belonging to a specific category (case-insensitive substring or exact)."""
         name_lower = category_name.strip().lower()
         return [
@@ -199,10 +200,8 @@ class DishesReportResponse(BaseSchema):
             if item.category and name_lower in item.category.lower()
         ]
 
-    def top_selling(self, limit: int = 10, by: str = "sum") -> List[DishesReportItem]:
+    def top_selling(self, limit: int = 10, by: str = "sum") -> list[DishesReportItem]:
         """Return top selling dishes sorted by 'sum' (revenue) or 'quantity'."""
         if by == "quantity":
             return sorted(self.items, key=lambda x: x.numeric_quantity, reverse=True)[:limit]
         return sorted(self.items, key=lambda x: x.numeric_sum, reverse=True)[:limit]
-
-

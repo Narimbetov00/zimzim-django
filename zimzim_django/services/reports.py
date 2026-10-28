@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 from zimzim_django.schemas.orders import (
     OrdersOnTableReportResponse,
@@ -33,7 +33,7 @@ class ReportService(BaseService):
     DISHES_REPORT_ENDPOINT = "api/v1/app/reports/dishes"
 
     @staticmethod
-    def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
+    def _format_id_param(ids: int | str | list[int | str] | None) -> str | None:
         if ids is None:
             return None
         if isinstance(ids, list):
@@ -42,16 +42,16 @@ class ReportService(BaseService):
 
     def get_courier_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[CourierReportResponse, Dict[str, Any]]:
+    ) -> CourierReportResponse | dict[str, Any]:
         """Retrieve aggregated courier performance report for date range."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "_l": lang,
@@ -73,16 +73,16 @@ class ReportService(BaseService):
     def get_courier_detail(
         self,
         user_id: int,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[CourierDetailResponse, Dict[str, Any]]:
+    ) -> CourierDetailResponse | dict[str, Any]:
         """Retrieve detailed delivery orders breakdown for a specific courier."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "user_id": user_id,
             "start_at": start_ts,
             "end_at": end_ts,
@@ -105,16 +105,16 @@ class ReportService(BaseService):
 
     def get_waiter_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[WaiterReportResponse, Dict[str, Any]]:
+    ) -> WaiterReportResponse | dict[str, Any]:
         """Retrieve aggregated waiter performance report for date range."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "_l": lang,
@@ -136,16 +136,16 @@ class ReportService(BaseService):
     def get_waiter_detail(
         self,
         user_id: int,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[WaiterDetailResponse, Dict[str, Any]]:
+    ) -> WaiterDetailResponse | dict[str, Any]:
         """Retrieve detailed orders breakdown for a specific waiter."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "user_id": user_id,
             "start_at": start_ts,
             "end_at": end_ts,
@@ -169,23 +169,23 @@ class ReportService(BaseService):
     def get_z_report(
         self,
         by: str,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        cashier_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        waiter_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        waiter_percent: Optional[Union[int, float]] = None,
-        kitchener_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        place_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        menu_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        cashier_ids: int | str | list[int | str] | None = None,
+        waiter_ids: int | str | list[int | str] | None = None,
+        waiter_percent: float | None = None,
+        kitchener_ids: int | str | list[int | str] | None = None,
+        place_ids: int | str | list[int | str] | None = None,
+        menu_ids: int | str | list[int | str] | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve printable Z-Report receipt HTML for cashiers, waiters, kitcheners, places, or menu."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "by": by,
             "start_at": start_ts,
             "end_at": end_ts,
@@ -230,22 +230,22 @@ class ReportService(BaseService):
 
     def get_z_report_by_cashier(
         self,
-        cashier_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        cashier_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific cashier(s)."""
         return self.get_z_report(by="cashier", cashier_ids=cashier_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     def get_z_report_by_waiter(
         self,
-        waiter_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        waiter_percent: Optional[Union[int, float]] = 1,
+        waiter_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        waiter_percent: float | None = 1,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific waiter(s)."""
         return self.get_z_report(
             by="waiter",
@@ -258,50 +258,50 @@ class ReportService(BaseService):
 
     def get_z_report_by_kitchener(
         self,
-        kitchener_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        kitchener_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific kitchener(s) / chef(s)."""
         return self.get_z_report(by="kitchener", kitchener_ids=kitchener_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     def get_z_report_by_place(
         self,
-        place_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        place_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific place(s) / dining area(s)."""
         return self.get_z_report(by="place", place_ids=place_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     def get_z_report_by_menu(
         self,
-        menu_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        menu_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific menu category(ies)."""
         return self.get_z_report(by="menu", menu_ids=menu_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     def get_orders_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        include: Optional[Union[str, List[str]]] = "goods,goods.dish.category,cashier,courier,info,transactions.paymentType,user,client,table.place",
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        include: str | list[str] | None = "goods,goods.dish.category,cashier,courier,info,transactions.paymentType,user,client,table.place",
         per_page: int = 20,
         page: int = 1,
         sort: str = "-id",
-        status: Optional[Union[int, str]] = None,
-        order_type: Optional[Union[OrderType, int, str]] = None,
-        user_id: Optional[Union[int, str]] = None,
+        status: int | str | None = None,
+        order_type: OrderType | int | str | None = None,
+        user_id: int | str | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[OrdersReportResponse, Dict[str, Any]]:
+    ) -> OrdersReportResponse | dict[str, Any]:
         """Retrieve paginated orders report with goods, dishes, table, cashier and courier details.
 
         :param start_at: Start timestamp or date/datetime.
@@ -321,7 +321,7 @@ class ReportService(BaseService):
         """
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "per_page": per_page,
@@ -360,18 +360,18 @@ class ReportService(BaseService):
 
     def get_orders_on_table_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         per_page: int = 20,
         page: int = 1,
         sort: str = "-closed_date",
-        table_id: Optional[Union[int, str]] = None,
-        place_id: Optional[Union[int, str]] = None,
+        table_id: int | str | None = None,
+        place_id: int | str | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[OrdersOnTableReportResponse, Dict[str, Any]]:
+    ) -> OrdersOnTableReportResponse | dict[str, Any]:
         """Retrieve paginated orders-on-table report (table closures and sales).
 
         :param start_at: Start timestamp or date/datetime.
@@ -389,7 +389,7 @@ class ReportService(BaseService):
         """
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "per_page": per_page,
@@ -420,15 +420,15 @@ class ReportService(BaseService):
 
     def get_dishes_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        category: Optional[str] = None,
-        status: Optional[Union[int, str]] = None,
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        category: str | None = None,
+        status: int | str | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[DishesReportResponse, List[Dict[str, Any]]]:
+    ) -> DishesReportResponse | list[dict[str, Any]]:
         """Retrieve aggregated dishes sales report for a specified date range.
 
         :param start_at: Start timestamp or date/datetime.
@@ -443,7 +443,7 @@ class ReportService(BaseService):
         """
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "_l": lang,
@@ -460,16 +460,22 @@ class ReportService(BaseService):
         if raw:
             return data
 
-        items_list: List[DishesReportItem] = []
+        items_list: list[DishesReportItem] = []
         if isinstance(data, list):
             for raw_item in data:
                 if isinstance(raw_item, dict):
-                    if category and raw_item.get("category"):
-                        if category.strip().lower() not in str(raw_item.get("category", "")).lower():
-                            continue
-                    if status is not None and raw_item.get("status") is not None:
-                        if str(raw_item.get("status")) != str(status):
-                            continue
+                    if (
+                        category
+                        and raw_item.get("category")
+                        and category.strip().lower() not in str(raw_item.get("category", "")).lower()
+                    ):
+                        continue
+                    if (
+                        status is not None
+                        and raw_item.get("status") is not None
+                        and str(raw_item.get("status")) != str(status)
+                    ):
+                        continue
                     items_list.append(DishesReportItem.model_validate(raw_item))
         elif isinstance(data, dict):
             inner_data = data.get("data", [])
@@ -496,7 +502,7 @@ class AsyncReportService(BaseAsyncService):
     DISHES_REPORT_ENDPOINT = "api/v1/app/reports/dishes"
 
     @staticmethod
-    def _format_id_param(ids: Optional[Union[int, str, List[Union[int, str]]]]) -> Optional[str]:
+    def _format_id_param(ids: int | str | list[int | str] | None) -> str | None:
         if ids is None:
             return None
         if isinstance(ids, list):
@@ -505,16 +511,16 @@ class AsyncReportService(BaseAsyncService):
 
     async def get_courier_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[CourierReportResponse, Dict[str, Any]]:
+    ) -> CourierReportResponse | dict[str, Any]:
         """Retrieve aggregated courier performance report asynchronously."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "_l": lang,
@@ -536,16 +542,16 @@ class AsyncReportService(BaseAsyncService):
     async def get_courier_detail(
         self,
         user_id: int,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[CourierDetailResponse, Dict[str, Any]]:
+    ) -> CourierDetailResponse | dict[str, Any]:
         """Retrieve detailed delivery orders breakdown for a specific courier asynchronously."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "user_id": user_id,
             "start_at": start_ts,
             "end_at": end_ts,
@@ -568,16 +574,16 @@ class AsyncReportService(BaseAsyncService):
 
     async def get_waiter_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[WaiterReportResponse, Dict[str, Any]]:
+    ) -> WaiterReportResponse | dict[str, Any]:
         """Retrieve aggregated waiter performance report asynchronously."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "_l": lang,
@@ -599,16 +605,16 @@ class AsyncReportService(BaseAsyncService):
     async def get_waiter_detail(
         self,
         user_id: int,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         lang: str = "en",
         format_type: str = "json",
         raw: bool = False,
-    ) -> Union[WaiterDetailResponse, Dict[str, Any]]:
+    ) -> WaiterDetailResponse | dict[str, Any]:
         """Retrieve detailed orders breakdown for a specific waiter asynchronously."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "user_id": user_id,
             "start_at": start_ts,
             "end_at": end_ts,
@@ -632,23 +638,23 @@ class AsyncReportService(BaseAsyncService):
     async def get_z_report(
         self,
         by: str,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        cashier_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        waiter_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        waiter_percent: Optional[Union[int, float]] = None,
-        kitchener_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        place_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
-        menu_ids: Optional[Union[int, str, List[Union[int, str]]]] = None,
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        cashier_ids: int | str | list[int | str] | None = None,
+        waiter_ids: int | str | list[int | str] | None = None,
+        waiter_percent: float | None = None,
+        kitchener_ids: int | str | list[int | str] | None = None,
+        place_ids: int | str | list[int | str] | None = None,
+        menu_ids: int | str | list[int | str] | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve printable Z-Report receipt HTML asynchronously."""
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "by": by,
             "start_at": start_ts,
             "end_at": end_ts,
@@ -693,22 +699,22 @@ class AsyncReportService(BaseAsyncService):
 
     async def get_z_report_by_cashier(
         self,
-        cashier_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        cashier_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific cashier(s) asynchronously."""
         return await self.get_z_report(by="cashier", cashier_ids=cashier_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     async def get_z_report_by_waiter(
         self,
-        waiter_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        waiter_percent: Optional[Union[int, float]] = 1,
+        waiter_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        waiter_percent: float | None = 1,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific waiter(s) asynchronously."""
         return await self.get_z_report(
             by="waiter",
@@ -721,50 +727,50 @@ class AsyncReportService(BaseAsyncService):
 
     async def get_z_report_by_kitchener(
         self,
-        kitchener_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        kitchener_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific kitchener(s) / chef(s) asynchronously."""
         return await self.get_z_report(by="kitchener", kitchener_ids=kitchener_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     async def get_z_report_by_place(
         self,
-        place_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        place_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific place(s) / dining area(s) asynchronously."""
         return await self.get_z_report(by="place", place_ids=place_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     async def get_z_report_by_menu(
         self,
-        menu_ids: Union[int, str, List[Union[int, str]]],
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        menu_ids: int | str | list[int | str],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         **kwargs: Any,
-    ) -> Union[ZReportResponse, str]:
+    ) -> ZReportResponse | str:
         """Retrieve Z-Report for specific menu category(ies) asynchronously."""
         return await self.get_z_report(by="menu", menu_ids=menu_ids, start_at=start_at, end_at=end_at, **kwargs)
 
     async def get_orders_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        include: Optional[Union[str, List[str]]] = "goods,goods.dish.category,cashier,courier,info,transactions.paymentType,user,client,table.place",
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        include: str | list[str] | None = "goods,goods.dish.category,cashier,courier,info,transactions.paymentType,user,client,table.place",
         per_page: int = 20,
         page: int = 1,
         sort: str = "-id",
-        status: Optional[Union[int, str]] = None,
-        order_type: Optional[Union[OrderType, int, str]] = None,
-        user_id: Optional[Union[int, str]] = None,
+        status: int | str | None = None,
+        order_type: OrderType | int | str | None = None,
+        user_id: int | str | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[OrdersReportResponse, Dict[str, Any]]:
+    ) -> OrdersReportResponse | dict[str, Any]:
         """Retrieve paginated orders report asynchronously.
 
         :param start_at: Start timestamp or date/datetime.
@@ -784,7 +790,7 @@ class AsyncReportService(BaseAsyncService):
         """
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "per_page": per_page,
@@ -823,18 +829,18 @@ class AsyncReportService(BaseAsyncService):
 
     async def get_orders_on_table_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
         per_page: int = 20,
         page: int = 1,
         sort: str = "-closed_date",
-        table_id: Optional[Union[int, str]] = None,
-        place_id: Optional[Union[int, str]] = None,
+        table_id: int | str | None = None,
+        place_id: int | str | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[OrdersOnTableReportResponse, Dict[str, Any]]:
+    ) -> OrdersOnTableReportResponse | dict[str, Any]:
         """Retrieve paginated orders-on-table report asynchronously.
 
         :param start_at: Start timestamp or date/datetime.
@@ -852,7 +858,7 @@ class AsyncReportService(BaseAsyncService):
         """
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "per_page": per_page,
@@ -883,15 +889,15 @@ class AsyncReportService(BaseAsyncService):
 
     async def get_dishes_report(
         self,
-        start_at: Union[int, float, datetime, date],
-        end_at: Union[int, float, datetime, date],
-        category: Optional[str] = None,
-        status: Optional[Union[int, str]] = None,
+        start_at: float | datetime | date,
+        end_at: float | datetime | date,
+        category: str | None = None,
+        status: int | str | None = None,
         lang: str = "en",
         format_type: str = "json",
-        extra_params: Optional[Dict[str, Any]] = None,
+        extra_params: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[DishesReportResponse, List[Dict[str, Any]]]:
+    ) -> DishesReportResponse | list[dict[str, Any]]:
         """Retrieve aggregated dishes sales report asynchronously.
 
         :param start_at: Start timestamp or date/datetime.
@@ -906,7 +912,7 @@ class AsyncReportService(BaseAsyncService):
         """
         start_ts = self.to_timestamp(start_at)
         end_ts = self.to_timestamp(end_at)
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "start_at": start_ts,
             "end_at": end_ts,
             "_l": lang,
@@ -923,16 +929,22 @@ class AsyncReportService(BaseAsyncService):
         if raw:
             return data
 
-        items_list: List[DishesReportItem] = []
+        items_list: list[DishesReportItem] = []
         if isinstance(data, list):
             for raw_item in data:
                 if isinstance(raw_item, dict):
-                    if category and raw_item.get("category"):
-                        if category.strip().lower() not in str(raw_item.get("category", "")).lower():
-                            continue
-                    if status is not None and raw_item.get("status") is not None:
-                        if str(raw_item.get("status")) != str(status):
-                            continue
+                    if (
+                        category
+                        and raw_item.get("category")
+                        and category.strip().lower() not in str(raw_item.get("category", "")).lower()
+                    ):
+                        continue
+                    if (
+                        status is not None
+                        and raw_item.get("status") is not None
+                        and str(raw_item.get("status")) != str(status)
+                    ):
+                        continue
                     items_list.append(DishesReportItem.model_validate(raw_item))
         elif isinstance(data, dict):
             inner_data = data.get("data", [])

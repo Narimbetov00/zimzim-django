@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 from zimzim_django.schemas.categories import Category, CategoryListResponse
 from zimzim_django.services.base import BaseAsyncService, BaseService
@@ -15,19 +15,19 @@ class CategoryService(BaseService):
 
     def get_categories(
         self,
-        category_type: Optional[int] = None,
-        parent_id: Optional[int] = None,
-        status: Optional[Union[int, str]] = None,
+        category_type: int | None = None,
+        parent_id: int | None = None,
+        status: int | str | None = None,
         sort: str = "name",
         page: int = 1,
         per_page: int = 15,
         lang: str = "en",
         format_type: str = "json",
-        extra_filters: Optional[Dict[str, Any]] = None,
+        extra_filters: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[CategoryListResponse, Dict[str, Any]]:
+    ) -> CategoryListResponse | dict[str, Any]:
         """Retrieve paginated list of categories with optional filtering."""
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "page": page,
             "per_page": per_page,
             "sort": sort,
@@ -57,7 +57,7 @@ class CategoryService(BaseService):
             return CategoryListResponse(data=[Category.model_validate(c) for c in data])
         return CategoryListResponse()
 
-    def get_menu_categories(self, **kwargs: Any) -> Union[CategoryListResponse, Dict[str, Any]]:
+    def get_menu_categories(self, **kwargs: Any) -> CategoryListResponse | dict[str, Any]:
         """Shortcut to retrieve menu categories (type=5)."""
         return self.get_categories(category_type=5, **kwargs)
 
@@ -66,7 +66,7 @@ class CategoryService(BaseService):
         category_id: int,
         lang: str = "en",
         format_type: str = "json",
-    ) -> Optional[Category]:
+    ) -> Category | None:
         """Fetch single category by identifier."""
         data = self.transport.request(
             method="GET",
@@ -86,19 +86,19 @@ class AsyncCategoryService(BaseAsyncService):
 
     async def get_categories(
         self,
-        category_type: Optional[int] = None,
-        parent_id: Optional[int] = None,
-        status: Optional[Union[int, str]] = None,
+        category_type: int | None = None,
+        parent_id: int | None = None,
+        status: int | str | None = None,
         sort: str = "name",
         page: int = 1,
         per_page: int = 15,
         lang: str = "en",
         format_type: str = "json",
-        extra_filters: Optional[Dict[str, Any]] = None,
+        extra_filters: dict[str, Any] | None = None,
         raw: bool = False,
-    ) -> Union[CategoryListResponse, Dict[str, Any]]:
+    ) -> CategoryListResponse | dict[str, Any]:
         """Retrieve paginated list of categories asynchronously."""
-        params: Dict[str, Any] = {
+        params: dict[str, Any] = {
             "page": page,
             "per_page": per_page,
             "sort": sort,
@@ -128,7 +128,7 @@ class AsyncCategoryService(BaseAsyncService):
             return CategoryListResponse(data=[Category.model_validate(c) for c in data])
         return CategoryListResponse()
 
-    async def get_menu_categories(self, **kwargs: Any) -> Union[CategoryListResponse, Dict[str, Any]]:
+    async def get_menu_categories(self, **kwargs: Any) -> CategoryListResponse | dict[str, Any]:
         """Shortcut to retrieve menu categories (type=5) asynchronously."""
         return await self.get_categories(category_type=5, **kwargs)
 
@@ -137,7 +137,7 @@ class AsyncCategoryService(BaseAsyncService):
         category_id: int,
         lang: str = "en",
         format_type: str = "json",
-    ) -> Optional[Category]:
+    ) -> Category | None:
         """Fetch single category by identifier asynchronously."""
         data = await self.transport.request(
             method="GET",

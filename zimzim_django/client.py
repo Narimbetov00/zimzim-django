@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+import types
+from typing import Any, Self
 
 import httpx
 
@@ -44,13 +45,13 @@ class ZimZimClient:
 
     def __init__(
         self,
-        base_url: Optional[str] = None,
-        phone: Optional[str] = None,
-        password: Optional[str] = None,
-        token: Optional[str] = None,
-        timeout: Optional[float] = None,
-        max_retries: Optional[int] = None,
-        http_client: Optional[httpx.Client] = None,
+        base_url: str | None = None,
+        phone: str | None = None,
+        password: str | None = None,
+        token: str | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+        http_client: httpx.Client | None = None,
     ) -> None:
         self.transport = SyncTransport(
             base_url=base_url,
@@ -76,6 +77,10 @@ class ZimZimClient:
         """Explicitly authenticate and refresh internal token."""
         return self.transport.authenticate()
 
+    def get_token(self) -> str:
+        """Get currently active or cached token."""
+        return self.transport.get_token()
+
     @property
     def token(self) -> str:
         """Get currently active or cached token."""
@@ -85,10 +90,15 @@ class ZimZimClient:
         """Release underlying HTTP client connections."""
         self.transport.close()
 
-    def __enter__(self) -> ZimZimClient:
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: types.TracebackType | None,
+    ) -> None:
         self.close()
 
 
@@ -108,13 +118,13 @@ class AsyncZimZimClient:
 
     def __init__(
         self,
-        base_url: Optional[str] = None,
-        phone: Optional[str] = None,
-        password: Optional[str] = None,
-        token: Optional[str] = None,
-        timeout: Optional[float] = None,
-        max_retries: Optional[int] = None,
-        http_client: Optional[httpx.AsyncClient] = None,
+        base_url: str | None = None,
+        phone: str | None = None,
+        password: str | None = None,
+        token: str | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+        http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self.transport = AsyncTransport(
             base_url=base_url,
@@ -148,8 +158,13 @@ class AsyncZimZimClient:
         """Release underlying HTTP client connections asynchronously."""
         await self.transport.close()
 
-    async def __aenter__(self) -> AsyncZimZimClient:
+    async def __aenter__(self) -> Self:
         return self
 
-    async def __aexit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: types.TracebackType | None,
+    ) -> None:
         await self.close()

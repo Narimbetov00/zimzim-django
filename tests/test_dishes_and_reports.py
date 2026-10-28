@@ -1,5 +1,7 @@
 """Unit tests for dishes catalog service and dishes sales report."""
 
+from __future__ import annotations
+
 import httpx
 import pytest
 import respx
